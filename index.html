@@ -112,7 +112,8 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 .stepper button{width:56px;height:56px;border-radius:50%;border:2px solid var(--paperLine);background:transparent;color:var(--paperText);font-size:28px;font-weight:700}
 .stepper .v{text-align:center}.stepper .v b{font-size:56px;line-height:1;display:block}
 .speeds{display:flex;gap:6px}
-.speeds button{flex:1 1 0;height:44px;border:0;border-radius:10px;background:rgba(0,0,0,.07);color:var(--paperText);font-weight:700;font-size:15px}
+.speeds{flex-wrap:wrap}
+.speeds button{flex:1 1 20%;height:40px;border:0;border-radius:10px;background:rgba(0,0,0,.07);color:var(--paperText);font-weight:700;font-size:15px;white-space:nowrap;padding:0 4px}
 .speeds button.sel{background:var(--paperText);color:var(--paper)}
 .note{font-size:14px;line-height:1.5;color:var(--paperMuted);margin:0}
 
@@ -349,15 +350,17 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 const $ = id => document.getElementById(id);
 const KEY_S = 'bingoNavidad.ajustes', KEY_G = 'bingoNavidad.partida';
 const ESTILOS = [['nochebuena','Nochebuena'],['nevada','Noche nevada'],['gala','Nochevieja de gala'],['caramelo','Bastón de caramelo'],['chimenea','Junto a la chimenea'],['reyes','Noche de Reyes'],['pino','Pino nevado'],['clasico','Clásico']];
-const TIEMPOS = [3,5,6,8,10,15];
+const TIEMPOS = [0.5,1,2,3,4,5,6,7];
+const fmt = t => String(t).replace('.',',');
 const DICHOS = {6:'los Reyes Magos',11:'las dos patas',12:'las doce uvas',13:'la mala suerte',15:'la niña bonita',22:'los dos patitos',24:'Nochebuena',25:'¡Navidad!',28:'los Santos Inocentes',31:'Nochevieja',33:'la edad de Cristo',44:'las dos sillitas',77:'las dos banderitas',90:'el abuelo'};
 
 const U = ['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
 const D = {3:'treinta',4:'cuarenta',5:'cincuenta',6:'sesenta',7:'setenta',8:'ochenta',9:'noventa'};
 function letra(n){ if(n<30) return U[n]; const d=Math.floor(n/10), u=n%10; return D[d]+(u?' y '+U[u]:''); }
 
-const defAjustes = {intervalo:6, manual:false, estilo:'nochebuena', voz:'', sinVoz:false, volVoz:90, volMus:25, volIni:45, campanillas:true, nieve:true, dichos:true, animo:'animada', recordar:true, musicaOn:true, cancion:0};
+const defAjustes = {intervalo:4, manual:false, estilo:'nochebuena', voz:'', sinVoz:false, volVoz:90, volMus:25, volIni:45, campanillas:true, nieve:true, dichos:true, animo:'animada', recordar:true, musicaOn:true, cancion:0};
 let A = Object.assign({}, defAjustes, leer(KEY_S));
+if(!(A.intervalo>=0.5 && A.intervalo<=7)) A.intervalo = A.intervalo>7 ? 7 : 6;
 let G = null; // partida
 let timer = null, paused = true, muted = false, screen = 'inicio';
 
@@ -425,10 +428,10 @@ function pintar(){
   pintarTiempo();
 }
 function pintarTiempo(){
-  $('bTiempo').textContent = (A.manual ? 'Manual · tecla B' : 'Automático · cada '+A.intervalo+' s')+' ▾';
-  $('tVal').textContent = A.intervalo;
+  $('bTiempo').textContent = (A.manual ? 'Manual · tecla B' : 'Automático · cada '+fmt(A.intervalo)+' s')+' ▾';
+  $('tVal').textContent = fmt(A.intervalo);
   document.querySelectorAll('#popTiempo [data-mode]').forEach(b=>b.classList.toggle('sel', (b.dataset.mode==='manual')===A.manual));
-  $('speeds').innerHTML = TIEMPOS.map(t=>'<button data-t="'+t+'" class="'+(t===A.intervalo&&!A.manual?'sel':'')+'">'+t+' s</button>').join('');
+  $('speeds').innerHTML = TIEMPOS.map(t=>'<button data-t="'+t+'" class="'+(t===A.intervalo&&!A.manual?'sel':'')+'">'+fmt(t)+' s</button>').join('');
 }
 function pintarPausa(){
   const fin = G && G.drawn.length>=90;
@@ -445,7 +448,7 @@ function programar(ms){
   stop(); if(paused || A.manual || !G) return;
   timer = setTimeout(function tick(){
     if(paused || A.manual) return;
-    if(voz.hablando()){ timer = setTimeout(tick, 400); return; }
+    if(voz.hablando()){ timer = setTimeout(tick, 100); return; }
     sacar(); programar(A.intervalo*1000);
   }, ms);
 }
@@ -514,7 +517,7 @@ $('popTiempo').onclick = e => {
   guardarA(); pintar(); pintarPausa();
 };
 document.addEventListener('click', ()=> $('popTiempo').classList.add('hidden'));
-function cambiarTiempo(d){ A.intervalo = Math.max(2, Math.min(20, A.intervalo + d)); guardarA(); pintarTiempo(); }
+function cambiarTiempo(d){ A.intervalo = Math.max(0.5, Math.min(7, Math.round((A.intervalo + d*0.5)*2)/2)); guardarA(); pintarTiempo(); }
 
 let claimType = null, resumeT = null;
 function abrirCheck(){
@@ -564,7 +567,7 @@ function modalAbierto(){ return ['mAjustes','mConfirm'].find(id=>!$(id).classLis
 
 function abrirAjustes(){ pausar(); pintarAjustes(); abrir('mAjustes'); }
 function pintarAjustes(){
-  $('ajTiempo').innerHTML = TIEMPOS.map(t=>'<button data-t="'+t+'" class="'+(!A.manual&&A.intervalo===t?'sel':'')+'">'+t+' s</button>').join('') + '<button data-t="manual" class="'+(A.manual?'sel':'')+'">Manual</button>';
+  $('ajTiempo').innerHTML = TIEMPOS.map(t=>'<button data-t="'+t+'" class="'+(!A.manual&&A.intervalo===t?'sel':'')+'">'+fmt(t)+' s</button>').join('') + '<button data-t="manual" class="'+(A.manual?'sel':'')+'">Manual</button>';
   const pat = [0,1,0,0,1, 1,0,0,2,0, 0,1,1,0,1];
   $('ajEstilo').innerHTML = ESTILOS.map(e=>'<button data-e="'+e[0]+'" role="radio" aria-checked="'+(A.estilo===e[0])+'" class="est'+(A.estilo===e[0]?' sel':'')+'"><div class="pv" data-theme="'+e[0]+'"><div class="b"><i>47</i></div><div class="g">'+pat.map(x=>'<s class="'+(x===1?'on':x===2?'cu':'')+'"></s>').join('')+'</div></div><span>'+e[1]+'</span></button>').join('');
   $('ajDichos').checked = A.dichos; $('ajRecordar').checked = A.recordar; $('ajCamp').checked = A.campanillas; $('ajNieve').checked = A.nieve;
@@ -616,8 +619,8 @@ document.addEventListener('keydown', e => {
   if(k==='b'){ sacarManual(); return; }
   if(k==='r'){ cantar(G && G.drawn[G.drawn.length-1], true); return; }
   if(k==='l'){ abrirCheck(); return; }
-  if(e.key==='+' || e.key==='Add' || e.code==='NumpadAdd'){ cambiarTiempo(1); pintar(); toast('Cada '+A.intervalo+' segundos'); return; }
-  if(e.key==='-' || e.key==='Subtract' || e.code==='NumpadSubtract'){ cambiarTiempo(-1); pintar(); toast('Cada '+A.intervalo+' segundos'); return; }
+  if(e.key==='+' || e.key==='Add' || e.code==='NumpadAdd'){ cambiarTiempo(1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); return; }
+  if(e.key==='-' || e.key==='Subtract' || e.code==='NumpadSubtract'){ cambiarTiempo(-1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); return; }
 });
 let toastT=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),1600); }
@@ -628,7 +631,7 @@ const voz = {
   lista(){ return this.ok ? speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)) : []; },
   elegir(){
     const vs = this.lista(); if(!vs.length) return null;
-    return vs.find(v=>v.voiceURI===A.voz) || vs.find(v=>/es[-_]ES/i.test(v.lang) && v.localService) || vs.find(v=>/es[-_]ES/i.test(v.lang)) || vs[0];
+    return vs.find(v=>v.voiceURI===A.voz && (v.localService || navigator.onLine)) || vs.find(v=>/es[-_]ES/i.test(v.lang) && v.localService) || vs.find(v=>/es[-_]ES/i.test(v.lang)) || vs[0];
   },
   hablando(){ return this.ok && speechSynthesis.speaking; },
   callar(){ if(this.ok) speechSynthesis.cancel(); music.duck(false); },

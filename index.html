@@ -476,7 +476,7 @@ let ultimaFrase = null;
 function frase(n){
   const dicho = A.dichos && DICHOS[n] ? DICHOS[n].replace(/[¡!]/g,'') : '';
   const c = [(dicho ? 'd' : 'n') + n];
-  let t = 'El ' + letra(n) + '. ' + (dicho ? dicho + '.' : n>=10 ? CIFRA[Math.floor(n/10)] + ', ' + CIFRA[n%10] + '.' : '');
+  let t = 'El ' + letra(n) + (dicho ? '. ' + dicho + '.' : n>=10 ? ', ' + CIFRA[Math.floor(n/10)] + ' ' + CIFRA[n%10] + '.' : '.');
   const k = G ? G.drawn.length : 0;
   if(k===90){ t += ' Y con esta, han salido todas las bolas.'; c.push('x90'); }
   else if(k===80){ t += ' Quedan solo diez bolas.'; c.push('x80'); }
@@ -657,7 +657,7 @@ const voz = {
     const g = this.grabada(); if(!g || !('caches' in window) || !navigator.onLine || location.protocol.indexOf('http')!==0) return;
     const fs = ['cl','cb','no','li','bi','x15','x80','x90'];
     for(let n=1;n<=90;n++){ fs.push('n'+n); if(DICHOS[n]) fs.push('d'+n); }
-    caches.open('bingo-voces2').then(c => Promise.all(fs.map(f => { const u='voces/'+g+'/'+f+'.mp3'; return c.match(u).then(m => m || c.add(u)); }))).catch(()=>{});
+    caches.open('bingo-voces3').then(c => Promise.all(fs.map(f => { const u='voces/'+g+'/'+f+'.mp3'; return c.match(u).then(m => m || c.add(u)); }))).catch(()=>{});
   },
   decir(t, forzar, fuerte, clips, sinGrabada){
     if(!forzar && (A.sinVoz || muted)) return;

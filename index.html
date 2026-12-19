@@ -358,10 +358,10 @@ const U = ['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve',
 const D = {3:'treinta',4:'cuarenta',5:'cincuenta',6:'sesenta',7:'setenta',8:'ochenta',9:'noventa'};
 function letra(n){ if(n<30) return U[n]; const d=Math.floor(n/10), u=n%10; return D[d]+(u?' y '+U[u]:''); }
 
-const defAjustes = {intervalo:4, manual:false, estilo:'nochebuena', voz:'g:lucia', sinVoz:false, volVoz:90, volMus:25, volIni:45, campanillas:true, nieve:true, dichos:true, animo:'feriante', recordar:true, musicaOn:true, cancion:0};
+const defAjustes = {intervalo:4, manual:false, estilo:'nochebuena', voz:'', sinVoz:false, volVoz:90, volMus:25, volIni:45, campanillas:true, nieve:true, dichos:true, animo:'feriante', recordar:true, musicaOn:true, cancion:0};
 let A = Object.assign({}, defAjustes, leer(KEY_S));
 if(A.animo!=='tranquila') A.animo='feriante';
-if(!A.vg1){ A.vg1=true; A.voz='g:lucia'; A.sinVoz=false; }
+if(/^g:/.test(A.voz||'')) A.voz='';
 if(!(A.intervalo>=0.5 && A.intervalo<=7)) A.intervalo = A.intervalo>7 ? 7 : 6;
 let G = null; // partida
 let timer = null, paused = true, muted = false, screen = 'inicio';
@@ -634,7 +634,7 @@ let toastT=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),1600); }
 function toggleMute(){ muted=!muted; if(muted) voz.callar(); music.update(); toast(muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado'); }
 
-const GRABADAS = [['lucia','Lucía','Mujer · España'],['pablo','Pablo','Hombre · España'],['david','David','Hombre · España'],['daniela','Daniela','Mujer · Argentina']];
+const GRABADAS = [];
 const voz = {
   ok: 'speechSynthesis' in window,
   lista(){ return this.ok ? speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)) : []; },
@@ -684,6 +684,7 @@ const voz = {
     const play = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
     let h = vs.map((v,i)=>'<label class="voz'+(sel===v?' sel':'')+'"><input type="radio" name="voz" value="'+i+'"'+(sel===v?' checked':'')+'><span>'+esc(v.name.replace(/^Microsoft\s+/,'').replace(/\s*-\s*Spanish.*$/,''))+'<small>'+esc(v.lang)+(v.localService?'':' · necesita internet')+'</small></span><button type="button" data-prueba="'+i+'" aria-label="Escuchar '+esc(v.name)+'">'+play+'</button></label>').join('');
     h = GRABADAS.map(x=>'<label class="voz'+(g===x[0]?' sel':'')+'"><input type="radio" name="voz" value="g:'+x[0]+'"'+(g===x[0]?' checked':'')+'><span>'+x[1]+'<small>'+x[2]+' · sin internet</small></span><button type="button" data-prueba="g:'+x[0]+'" aria-label="Escuchar '+x[1]+'">'+play+'</button></label>').join('') + h;
+    if(!vs.length) h = '<div class="voz">No hay voces en español instaladas en este ordenador.</div>';
     h += '<label class="voz'+(A.sinVoz?' sel':'')+'"><input type="radio" name="voz" value="no"'+(A.sinVoz?' checked':'')+'><span>Sin voz</span></label>';
     box.innerHTML = h;
   }

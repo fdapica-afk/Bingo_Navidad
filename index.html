@@ -358,8 +358,9 @@ const U = ['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve',
 const D = {3:'treinta',4:'cuarenta',5:'cincuenta',6:'sesenta',7:'setenta',8:'ochenta',9:'noventa'};
 function letra(n){ if(n<30) return U[n]; const d=Math.floor(n/10), u=n%10; return D[d]+(u?' y '+U[u]:''); }
 
-const defAjustes = {intervalo:4, manual:false, estilo:'nochebuena', voz:'', sinVoz:false, volVoz:90, volMus:25, volIni:45, campanillas:true, nieve:true, dichos:true, animo:'animada', recordar:true, musicaOn:true, cancion:0};
+const defAjustes = {intervalo:4, manual:false, estilo:'nochebuena', voz:'g:lucia', sinVoz:false, volVoz:90, volMus:25, volIni:45, campanillas:true, nieve:true, dichos:true, animo:'animada', recordar:true, musicaOn:true, cancion:0};
 let A = Object.assign({}, defAjustes, leer(KEY_S));
+if(!A.vg1){ A.vg1=true; A.voz='g:lucia'; A.sinVoz=false; }
 if(!(A.intervalo>=0.5 && A.intervalo<=7)) A.intervalo = A.intervalo>7 ? 7 : 6;
 let G = null; // partida
 let timer = null, paused = true, muted = false, screen = 'inicio';
@@ -468,20 +469,22 @@ function sacar(){
 }
 const INTROS = ['¡Atención, el','¡Ojo al','¡Ahí va el','¡Tenemos el','¡Y ahora, el','¡Ahí lo tenéis, el'];
 const CIFRA = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
-let ultimaFrase = '';
+let ultimaFrase = null;
 function frase(n){
   const dicho = A.dichos && DICHOS[n] ? DICHOS[n].replace(/[¡!]/g,'') : '';
   const cifras = (n>=10 && !dicho) ? CIFRA[Math.floor(n/10)] + ' ' + CIFRA[n%10] : '';
-  if(A.animo!=='animada') return letra(n) + (dicho ? '. ' + dicho : '') + (cifras ? ', ' + cifras : '');
-  let t = INTROS[Math.floor(Math.random()*INTROS.length)] + ' ' + letra(n) + (cifras ? ', ' + cifras : '') + '!';
+  const c = [(dicho ? 'd' : 'n') + n];
+  if(A.animo!=='animada') return {t: letra(n) + (dicho ? '. ' + dicho : '') + (cifras ? ', ' + cifras : ''), c};
+  const i = Math.floor(Math.random()*INTROS.length); c.unshift('i'+i);
+  let t = INTROS[i] + ' ' + letra(n) + (cifras ? ', ' + cifras : '') + '!';
   if(dicho) t += ' ¡' + dicho + '!';
   const k = G ? G.drawn.length : 0;
-  if(k===90) t += ' ¡Y con esta, han salido todas las bolas!';
-  else if(k===80) t += ' ¡Quedan solo diez bolas!';
-  else if(k && k%15===0) t += ' ¡Atentos a los cartones!';
-  return t;
+  if(k===90){ t += ' ¡Y con esta, han salido todas las bolas!'; c.push('x90'); }
+  else if(k===80){ t += ' ¡Quedan solo diez bolas!'; c.push('x80'); }
+  else if(k && k%15===0){ t += ' ¡Atentos a los cartones!'; c.push('x15'); }
+  return {t, c};
 }
-function cantar(n, repetir){ if(!n) return; if(!repetir || !ultimaFrase) ultimaFrase = frase(n); voz.decir(ultimaFrase); }
+function cantar(n, repetir){ if(!n) return; if(!repetir || !ultimaFrase) ultimaFrase = frase(n); voz.decir(ultimaFrase.t, null, false, ultimaFrase.c); }
 function togglePausa(){
   if(!G || A.manual || G.bingo || claimType) return;
   clearTimeout(resumeT);
@@ -528,11 +531,11 @@ function abrirCheck(){
   $('claimT').textContent = claimType==='linea' ? '¿Es correcta la línea?' : '¿Es correcto el bingo?';
   $('claimSi').textContent = claimType==='linea' ? '✓ Sí, es correcta' : '✓ Sí, es correcto';
   $('claim').classList.remove('hidden'); $('claimSi').focus();
-  voz.decir(claimType==='linea' ? '¡Han cantado línea! Vamos a comprobar' : '¡Han cantado bingo! Vamos a comprobar', null, true);
+  voz.decir(claimType==='linea' ? '¡Han cantado línea! Vamos a comprobar' : '¡Han cantado bingo! Vamos a comprobar', null, true, [claimType==='linea' ? 'cl' : 'cb']);
 }
 function cerrarClaim(){ $('claim').classList.add('hidden'); claimType = null; }
 function reanudar(){ if(!A.manual && G && !G.bingo && G.drawn.length<90){ paused=false; pintarPausa(); programar(A.intervalo*1000); } }
-$('claimNo').onclick = () => { cerrarClaim(); voz.decir('No es correcto. ¡Seguimos jugando!'); resumeT = setTimeout(reanudar, 1500); };
+$('claimNo').onclick = () => { cerrarClaim(); voz.decir('No es correcto. ¡Seguimos jugando!', null, false, ['no']); resumeT = setTimeout(reanudar, 1500); };
 $('claimSi').onclick = () => {
   const t = claimType; cerrarClaim(); const bola = G.drawn.length;
   if(t==='linea'){ G.linea = {bola}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(()=>{ ocultarLinea(); reanudar(); }, 5000); }
@@ -541,7 +544,7 @@ $('claimSi').onclick = () => {
 function mostrarLinea(){
   $('lineaPrize').textContent = G.premios.linea || 'el honor de la línea';
   $('lineaOv').classList.remove('hidden'); sfx.fanfarria();
-  voz.decir('¡¡Línea!! ¡Tenemos línea! ' + (G.premios.linea ? '¡El premio es: '+G.premios.linea+'!' : ''), null, true);
+  voz.decir('¡¡Línea!! ¡Tenemos línea! ' + (G.premios.linea ? '¡El premio es: '+G.premios.linea+'!' : ''), null, true, ['li']);
 }
 function ocultarLinea(){ $('lineaOv').classList.add('hidden'); }
 $('lineaOv').onclick = () => { ocultarLinea(); };
@@ -550,7 +553,7 @@ function finalBingo(){
   $('finPrizeTxt').textContent = G.premios.bingo || 'el honor del bingo';
   $('finInfo').textContent = 'En la bola '+G.bingo.bola + (G.linea ? ' · la línea se cantó en la bola '+G.linea.bola : '');
   pintarEstrellas(); show('final'); sfx.fanfarria();
-  setTimeout(()=>voz.decir('¡¡Bingo!! ¡¡Bingo!! ¡Tenemos bingo! ' + (G.premios.bingo ? '¡El premio es: '+G.premios.bingo+'! ' : '') + '¡Enhorabuena!', null, true), 900);
+  setTimeout(()=>voz.decir('¡¡Bingo!! ¡¡Bingo!! ¡Tenemos bingo! ' + (G.premios.bingo ? '¡El premio es: '+G.premios.bingo+'! ' : '') + '¡Enhorabuena!', null, true, ['bi']), 900);
 }
 function pintarEstrellas(){
   const pos=[[6,10,48],[19,25,26],[86,12,56],[93,34,24],[75,20,20],[5,68,36],[92,78,44],[26,86,22],[69,86,28],[14,43,18],[81,55,16],[44,8,20]];
@@ -581,18 +584,20 @@ $('ajDichos').onchange = e => { A.dichos=e.target.checked; guardarA(); pintar();
 $('ajRecordar').onchange = e => { A.recordar=e.target.checked; guardarA(); guardarG(); };
 $('ajCamp').onchange = e => { A.campanillas=e.target.checked; guardarA(); if(A.campanillas) sfx.campana(); };
 $('ajNieve').onchange = e => { A.nieve=e.target.checked; guardarA(); snow.update(); };
-$('ajAnimo').onclick = e => { const b=e.target.closest('button'); if(!b) return; A.animo=b.dataset.a; guardarA(); pintarAjustes(); voz.decir(A.animo==='animada' ? '¡Ahí va el diecisiete, uno siete!' : 'diecisiete, uno siete'); };
+$('ajAnimo').onclick = e => { const b=e.target.closest('button'); if(!b) return; A.animo=b.dataset.a; guardarA(); pintarAjustes(); voz.decir(A.animo==='animada' ? '¡Ahí va el diecisiete, uno siete!' : 'diecisiete, uno siete', null, false, A.animo==='animada' ? ['i2','n17'] : ['n17']); };
 $('ajVolVoz').oninput = e => { A.volVoz=+e.target.value; guardarA(); };
-$('ajVolVoz').onchange = () => voz.decir('cuarenta y siete');
+$('ajVolVoz').onchange = () => voz.decir('cuarenta y siete', null, false, ['n47']);
 $('ajVolMus').oninput = e => { A.volMus=+e.target.value; guardarA(); music.update(); };
 $('ajVoces').addEventListener('click', e => {
   const b = e.target.closest('button[data-prueba]'); if(!b) return;
-  e.preventDefault(); const v = voz.lista()[+b.dataset.prueba];
+  e.preventDefault(); const pr = b.dataset.prueba;
+  if(pr[0]==='g'){ voz.clips(pr.slice(2), A.animo==='animada' ? ['i0','n47'] : ['n47'], A.volVoz/100, ''); return; }
+  const v = voz.lista()[+pr];
   if(v) voz.decir(A.animo==='animada' ? '¡Atención, el cuarenta y siete, cuatro siete!' : 'cuarenta y siete, cuatro siete', v);
 });
 $('ajVoces').addEventListener('change', e => {
   if(e.target.name!=='voz') return;
-  if(e.target.value==='no'){ A.sinVoz=true; } else { const v=voz.lista()[+e.target.value]; if(v){ A.sinVoz=false; A.voz=v.voiceURI; } }
+  if(e.target.value==='no'){ A.sinVoz=true; } else if(e.target.value[0]==='g'){ A.sinVoz=false; A.voz=e.target.value; voz.guardarOffline(); } else { const v=voz.lista()[+e.target.value]; if(v){ A.sinVoz=false; A.voz=v.voiceURI; } }
   guardarA(); voz.llenarSelect();
 });
 $('ajListo').onclick = () => cerrar('mAjustes');
@@ -626,6 +631,7 @@ let toastT=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),1600); }
 function toggleMute(){ muted=!muted; if(muted) voz.callar(); music.update(); toast(muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado'); }
 
+const GRABADAS = [['lucia','Lucía','Mujer · España'],['pablo','Pablo','Hombre · España'],['david','David','Hombre · España'],['daniela','Daniela','Mujer · Argentina']];
 const voz = {
   ok: 'speechSynthesis' in window,
   lista(){ return this.ok ? speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)) : []; },
@@ -633,10 +639,35 @@ const voz = {
     const vs = this.lista(); if(!vs.length) return null;
     return vs.find(v=>v.voiceURI===A.voz && (v.localService || navigator.onLine)) || vs.find(v=>/es[-_]ES/i.test(v.lang) && v.localService) || vs.find(v=>/es[-_]ES/i.test(v.lang)) || vs[0];
   },
-  hablando(){ return this.ok && speechSynthesis.speaking; },
-  callar(){ if(this.ok) speechSynthesis.cancel(); music.duck(false); },
-  decir(t, forzar, fuerte){
-    if(!this.ok || (!forzar && (A.sinVoz || muted)) || !t) return;
+  grabada(){ const g = !A.sinVoz && /^g:/.test(A.voz||'') && A.voz.slice(2); return GRABADAS.some(x=>x[0]===g) ? g : null; },
+  audio: null, activo: false, sesion: 0,
+  hablando(){ return this.activo || (this.ok && speechSynthesis.speaking); },
+  callar(){ this.sesion++; if(this.audio){ this.audio.pause(); this.audio=null; } this.activo=false; if(this.ok) speechSynthesis.cancel(); music.duck(false); },
+  clips(id, lista, vol, texto, fuerte){
+    this.callar(); const s = this.sesion, cola = lista.slice(); this.activo = true; music.duck(true);
+    const fin = () => { if(s!==this.sesion) return; this.activo=false; this.audio=null; music.duck(false); };
+    const sig = () => {
+      if(s!==this.sesion) return; if(!cola.length) return fin();
+      const a = new Audio('voces/'+id+'/'+cola.shift()+'.mp3'); this.audio = a;
+      a.volume = vol; a.playbackRate = A.animo==='animada' ? 1 : .95;
+      a.onended = () => setTimeout(sig, 40);
+      a.onerror = () => { if(s!==this.sesion) return; fin(); if(texto) this.decir(texto, null, fuerte, null, true); };
+      a.play().catch(()=>{ if(s===this.sesion && !a.error) setTimeout(sig, 40); });
+    };
+    sig();
+  },
+  guardarOffline(){
+    const g = this.grabada(); if(!g || !('caches' in window) || !navigator.onLine || location.protocol.indexOf('http')!==0) return;
+    const fs = ['i0','i1','i2','i3','i4','i5','x15','x80','x90','cl','cb','no','li','bi'];
+    for(let n=1;n<=90;n++){ fs.push('n'+n); if(DICHOS[n]) fs.push('d'+n); }
+    caches.open('bingo-voces').then(c => Promise.all(fs.map(f => { const u='voces/'+g+'/'+f+'.mp3'; return c.match(u).then(m => m || c.add(u)); }))).catch(()=>{});
+  },
+  decir(t, forzar, fuerte, clips, sinGrabada){
+    if(!forzar && (A.sinVoz || muted)) return;
+    const g = !forzar && !sinGrabada && clips && this.grabada();
+    if(g){ this.clips(g, clips, fuerte ? 1 : A.volVoz/100, t, fuerte); return; }
+    if(!this.ok || !t) return;
+    if(this.audio){ this.sesion++; this.audio.pause(); this.audio=null; this.activo=false; }
     const ocupado = speechSynthesis.speaking || speechSynthesis.pending; if(ocupado) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t); const v=forzar || this.elegir();
     u.lang = v ? v.lang : 'es-ES'; try{ if(v) u.voice=v; }catch(e){}
@@ -645,15 +676,16 @@ const voz = {
     if(ocupado) setTimeout(()=>speechSynthesis.speak(u), 150); else speechSynthesis.speak(u);
   },
   llenarSelect(){
-    const box=$('ajVoces'); const vs=this.lista(); const sel=A.sinVoz ? null : this.elegir();
+    const box=$('ajVoces'); const vs=this.lista(); const g=this.grabada(); const sel=A.sinVoz || g ? null : this.elegir();
     const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
     const play = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
     let h = vs.map((v,i)=>'<label class="voz'+(sel===v?' sel':'')+'"><input type="radio" name="voz" value="'+i+'"'+(sel===v?' checked':'')+'><span>'+esc(v.name.replace(/^Microsoft\s+/,'').replace(/\s*-\s*Spanish.*$/,''))+'<small>'+esc(v.lang)+(v.localService?'':' · necesita internet')+'</small></span><button type="button" data-prueba="'+i+'" aria-label="Escuchar '+esc(v.name)+'">'+play+'</button></label>').join('');
-    if(!vs.length) h = '<div class="voz">No hay voces en español instaladas en este ordenador.</div>';
+    h = GRABADAS.map(x=>'<label class="voz'+(g===x[0]?' sel':'')+'"><input type="radio" name="voz" value="g:'+x[0]+'"'+(g===x[0]?' checked':'')+'><span>'+x[1]+'<small>'+x[2]+' · sin internet</small></span><button type="button" data-prueba="g:'+x[0]+'" aria-label="Escuchar '+x[1]+'">'+play+'</button></label>').join('') + h;
     h += '<label class="voz'+(A.sinVoz?' sel':'')+'"><input type="radio" name="voz" value="no"'+(A.sinVoz?' checked':'')+'><span>Sin voz</span></label>';
     box.innerHTML = h;
   }
 };
+voz.guardarOffline();
 if(voz.ok) speechSynthesis.onvoiceschanged = () => { if(!$('mAjustes').classList.contains('hidden')) voz.llenarSelect(); };
 
 let ctx=null, musGain=null, sfxGain=null;

@@ -172,6 +172,23 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 #final .kicker{font-size:22px;font-weight:700;letter-spacing:4px;text-transform:uppercase}
 #final .prizebig{display:flex;align-items:center;gap:14px;background:#fff;color:#0f3b2e;border-radius:999px;padding:14px 28px;font-size:26px}
 #final .btn{border-color:#fff;color:#fff}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#final > :not(#fx){position:relative;z-index:1}
+.qrbox{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center}
+.qrbox .qr{background:#fff;padding:10px;border-radius:14px;line-height:0}
+.qrbox .qr img{width:220px;height:220px;image-rendering:pixelated}
+.mEstado{font-size:18px;font-weight:700;margin-top:6px}
+.mEstado.ok{color:#1d7a46}
+#mando{flex-direction:column;align-items:stretch;gap:14px;padding:18px;min-height:100vh;color:var(--text)}
+#mando h1{font-size:22px;margin:0;text-align:center}
+#mando .mbola{align-self:center;width:150px;height:150px;border-radius:50%;background:var(--ballBg, #fff);color:var(--ballText, #0f3b2e);display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:800;box-shadow:0 0 0 8px var(--ballRing, #c8102e)}
+#mando .minfo{text-align:center;font-size:17px;font-weight:600}
+#mando .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#mando .mbtns .btn{height:74px;font-size:21px;width:100%;justify-content:center}
+#mando .mbtns .full{grid-column:1/-1}
+#mando .mclaim{display:none;gap:12px;flex-direction:column;background:rgba(255,255,255,.1);padding:12px;border-radius:16px}
+#mando .mclaim.on{display:flex}
+#mando .mest{text-align:center;font-size:15px;opacity:.85}
 #final .btn.primary{background:#f2c94c;color:#0f3b2e;border-color:#f2c94c}
 .star{position:absolute;fill:#f2c94c}
 @media (prefers-reduced-motion:no-preference){.star{animation:tw 2.4s ease-in-out infinite alternate}}
@@ -270,6 +287,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
     <div class="g">
       <button class="btn" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullTxt">Pantalla completa</span></button>
       <button class="btn" id="bAjustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
+      <button class="btn" id="bMando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Mando móvil</button>
       <button class="btn" id="bNuevaJ">Nueva partida</button>
       <button class="btn" id="bInicio">Inicio</button>
     </div>
@@ -277,6 +295,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 </section>
 
 <section id="final" class="screen hidden">
+  <canvas id="fx" aria-hidden="true"></canvas>
   <div id="stars" aria-hidden="true"></div>
   <div class="kicker">Cartón comprobado</div>
   <h1>¡BINGO!</h1>
@@ -336,6 +355,40 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
   </div>
 </div>
 
+<div class="modal hidden" id="mMando" role="dialog" aria-modal="true" aria-labelledby="mdT">
+  <div class="card" style="width:min(640px,94vw)">
+    <h2 class="display" id="mdT" style="font-size:30px">Mando desde el móvil</h2>
+    <div class="qrbox">
+      <div class="qr" id="mdQr"></div>
+      <div style="flex:1 1 220px;font-size:17px">
+        <p style="margin:0 0 8px">Escanea el código con la cámara del móvil y se abrirá el mando.</p>
+        <p style="margin:0;color:var(--paperMuted);font-size:14px;word-break:break-all" id="mdUrl"></p>
+        <div class="mEstado" id="mdEstado">Preparando…</div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" id="mdCerrar">Cerrar</button></div>
+  </div>
+</div>
+
+<section id="mando" class="screen hidden">
+  <h1 data-title>Bingo de Navidad</h1>
+  <div class="mest" id="mnEst">Conectando con el ordenador…</div>
+  <div class="mbola" id="mnBola">–</div>
+  <div class="minfo" id="mnInfo"></div>
+  <div class="mclaim" id="mnClaim">
+    <div class="minfo" id="mnClaimT">¿Es correcta?</div>
+    <div class="mbtns"><button class="btn primary" data-a="si">✓ Sí</button><button class="btn" data-a="no">✗ No</button></div>
+  </div>
+  <div class="mbtns" id="mnBtns">
+    <button class="btn primary full" data-a="sacar">Sacar bola</button>
+    <button class="btn light full" data-a="pausa" id="mnPausa">Pausar</button>
+    <button class="btn hot" data-a="cantar" id="mnCantar">¡Línea!</button>
+    <button class="btn" data-a="repetir">Repetir</button>
+    <button class="btn" data-a="menos">− tiempo</button>
+    <button class="btn" data-a="mas">+ tiempo</button>
+  </div>
+</section>
+
 <div id="lineaOv" class="hidden" role="alert">
   <h1>¡LÍNEA!</h1>
   <div class="prizebig"><span>Premio:</span><strong id="lineaPrize"></strong></div>
@@ -372,8 +425,8 @@ function guardarG(){ try{ if(G && A.recordar) localStorage.setItem(KEY_G, JSON.s
 function nuevaG(pl, pb){ return {drawn:[], premios:{linea:pl, bingo:pb}, linea:null, bingo:null, actualizada:Date.now()}; }
 
 function show(id){
-  ['inicio','premios','juego','final'].forEach(s => $(s).classList.toggle('hidden', s!==id));
-  screen = id; music.update(); snow.update();
+  ['inicio','premios','juego','final','mando'].forEach(s => $(s).classList.toggle('hidden', s!==id));
+  screen = id; music.update(); snow.update(); fx.update();
 }
 function aplicarEstilo(){
   document.body.dataset.theme = A.estilo;
@@ -565,7 +618,7 @@ $('fInicio').onclick = () => { pintarInicio(); show('inicio'); };
 let lastFocus = null;
 function abrir(id){ lastFocus = document.activeElement; $(id).classList.remove('hidden'); const f=$(id).querySelector('button,input,select'); if(f) f.focus(); }
 function cerrar(id){ $(id).classList.add('hidden'); if(lastFocus && lastFocus.focus) lastFocus.focus(); }
-function modalAbierto(){ return ['mAjustes','mConfirm'].find(id=>!$(id).classList.contains('hidden')); }
+function modalAbierto(){ return ['mAjustes','mConfirm','mMando'].find(id=>!$(id).classList.contains('hidden')); }
 
 function abrirAjustes(){ pausar(); pintarAjustes(); abrir('mAjustes'); }
 function pintarAjustes(){
@@ -617,13 +670,14 @@ document.addEventListener('keydown', e => {
   if(k==='e'){ const i=ESTILOS.findIndex(x=>x[0]===A.estilo); const sig=ESTILOS[(i+1)%ESTILOS.length]; A.estilo=sig[0]; guardarA(); aplicarEstilo(); toast('Estilo: '+sig[1]); return; }
   if(k==='f'){ full(); return; }
   if(screen!=='juego') return;
-  if(e.code==='Space' || e.key===' '){ e.preventDefault(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); if(!$('lineaOv').classList.contains('hidden')){ ocultarLinea(); if(paused) togglePausa(); return; } if(A.manual) sacarManual(); else if(!G.drawn.length && paused){ paused=false; pintarPausa(); sacar(); programar(A.intervalo*1000); } else togglePausa(); return; }
+  if(e.code==='Space' || e.key===' '){ e.preventDefault(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); espacio(); return; }
   if(k==='b'){ sacarManual(); return; }
   if(k==='r'){ cantar(G && G.drawn[G.drawn.length-1], true); return; }
   if(k==='l'){ abrirCheck(); return; }
   if(e.key==='+' || e.key==='Add' || e.code==='NumpadAdd'){ cambiarTiempo(1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); return; }
   if(e.key==='-' || e.key==='Subtract' || e.code==='NumpadSubtract'){ cambiarTiempo(-1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); return; }
 });
+function espacio(){ if(!G) return; if(!$('lineaOv').classList.contains('hidden')){ ocultarLinea(); if(paused) togglePausa(); return; } if(A.manual) sacarManual(); else if(!G.drawn.length && paused){ paused=false; pintarPausa(); sacar(); programar(A.intervalo*1000); } else togglePausa(); }
 let toastT=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),1600); }
 function toggleMute(){ muted=!muted; if(muted) voz.callar(); music.update(); toast(muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado'); }
@@ -709,7 +763,7 @@ const CANCIONES = [
 ];
 const music = {
   sonando:false, idx:A.cancion||0, i:0, next:0, iv:null, ducked:false, empezado:false,
-  nivel(){ if(muted || !A.musicaOn) return 0; if(screen==='inicio'||screen==='premios') return A.volIni/100*.5; if(screen==='final') return 0; return A.volMus/100*.5; },
+  nivel(){ if(muted || !A.musicaOn || screen==='mando') return 0; if(screen==='inicio'||screen==='premios') return A.volIni/100*.5; if(screen==='final') return 0; return A.volMus/100*.5; },
   update(){
     const lvl = this.nivel();
     $('bMusic').innerHTML = (this.sonando && A.musicaOn) ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
@@ -770,7 +824,117 @@ const snow = (function(){
   return {update};
 })();
 
-aplicarEstilo(); pintarInicio(); show('inicio');
+const fx = (function(){
+  const cv=$('fx'), cx=cv.getContext('2d'); let raf=null, parts=[], flakes=[], t=0;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const COL=['#f2c94c','#ffffff','#7fd1ff','#ff6b81','#9be15d','#ffd1dc'];
+  function size(){ const r=cv.getBoundingClientRect(); cv.width=r.width||innerWidth; cv.height=r.height||innerHeight; }
+  function cohete(){
+    const x=cv.width*(.15+Math.random()*.7), y=cv.height*(.12+Math.random()*.35), c=COL[Math.floor(Math.random()*COL.length)], n=60+Math.floor(Math.random()*30);
+    for(let i=0;i<n;i++){ const a=i/n*6.283, v=2+Math.random()*3.5; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:70+Math.random()*30,c}); }
+    if(A.campanillas && !muted) try{ sfx.campana(); }catch(e){}
+  }
+  function draw(){
+    t++; if(t%38===1) cohete();
+    cx.globalCompositeOperation='source-over'; cx.clearRect(0,0,cv.width,cv.height);
+    cx.fillStyle='rgba(255,255,255,.9)';
+    for(const f of flakes){ f.y+=f.s; f.w+=.02; f.x+=Math.sin(f.w)*.6; if(f.y>cv.height+5){f.y=-5;f.x=Math.random()*cv.width;} cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fill(); }
+    cx.globalCompositeOperation='lighter';
+    parts=parts.filter(p=>p.life>0);
+    for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=.045; p.vx*=.985; p.vy*=.985; p.life--; cx.globalAlpha=Math.max(0,Math.min(1,p.life/50)); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2.4,0,6.283); cx.fill(); }
+    cx.globalAlpha=1; raf=requestAnimationFrame(draw);
+  }
+  function update(){
+    cancelAnimationFrame(raf); raf=null; parts=[]; t=0;
+    if(screen!=='final'){ cx.clearRect(0,0,cv.width,cv.height); return; }
+    size(); flakes=Array.from({length:Math.round(cv.width/12)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1.5+Math.random()*3,s:.6+Math.random()*1.4,w:Math.random()*6}));
+    if(reduce.matches){ cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle='rgba(255,255,255,.8)'; flakes.forEach(f=>{cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();}); return; }
+    draw();
+  }
+  addEventListener('resize', ()=>{ if(screen==='final') update(); });
+  return {update};
+})();
+
+function cargarJS(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
+const PEER_PREF = 'bingonav-';
+const mando = (function(){
+  let peer=null, conns=[], ultimo='', iv=null, codigo='';
+  function estado(){
+    const cur = G && G.drawn[G.drawn.length-1];
+    return {screen, n: cur||0, count: G ? G.drawn.length : 0, paused, manual: A.manual, intervalo: A.intervalo, claim: claimType, linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), estilo: A.estilo, dicho: cur && A.dichos && DICHOS[cur] ? DICHOS[cur] : ''};
+  }
+  function enviar(forzar){ const e=JSON.stringify(estado()); if(!forzar && e===ultimo) return; ultimo=e; conns.forEach(c=>{ try{ if(c.open) c.send(e); }catch(x){} }); }
+  function accion(a){
+    if(screen!=='juego' || !G){ if(a==='sacar' && screen==='final') return; }
+    if(a==='sacar'){ if(screen!=='juego') return; if(!G.drawn.length && paused && !A.manual){ espacio(); } else sacarManual(); }
+    else if(a==='pausa'){ if(screen==='juego') espacio(); }
+    else if(a==='cantar'){ if(screen==='juego') abrirCheck(); }
+    else if(a==='repetir'){ cantar(G && G.drawn[G.drawn.length-1], true); }
+    else if(a==='si'){ if(claimType) $('claimSi').click(); }
+    else if(a==='no'){ if(claimType) $('claimNo').click(); }
+    else if(a==='mas' || a==='menos'){ cambiarTiempo(a==='mas'?1:-1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); }
+    setTimeout(()=>enviar(true), 50);
+  }
+  function pintarEstado(){
+    const n=conns.filter(c=>c.open).length, el=$('mdEstado');
+    if(!peer){ el.textContent='Preparando…'; el.className='mEstado'; }
+    else if(n){ el.textContent='✓ Móvil conectado'+(n>1?' ('+n+')':''); el.className='mEstado ok'; }
+    else { el.textContent = navigator.onLine ? 'Esperando al móvil…' : 'Hace falta internet para conectar el móvil'; el.className='mEstado'; }
+    $('bMando').classList.toggle('hot', n>0);
+  }
+  async function abrirMando(){
+    abrir('mMando'); pintarEstado();
+    try{ await Promise.all([window.Peer ? 0 : cargarJS('lib/peerjs.min.js'), window.qrcode ? 0 : cargarJS('lib/qrcode.js')]); }
+    catch(e){ $('mdEstado').textContent='Hace falta internet para conectar el móvil'; return; }
+    if(!codigo){ codigo = Math.random().toString(36).slice(2,8); }
+    const url = location.origin + location.pathname + '?mando=' + codigo;
+    const q = qrcode(0,'M'); q.addData(url); q.make(); $('mdQr').innerHTML = q.createImgTag(6, 8, 'Código QR del mando');
+    $('mdUrl').textContent = url;
+    if(!peer){
+      peer = new Peer(PEER_PREF+codigo, window.PEER_CFG || {});
+      peer.on('open', pintarEstado);
+      peer.on('connection', c => { conns.push(c); c.on('open', ()=>{ pintarEstado(); enviar(true); }); c.on('data', d=>{ try{ const m=JSON.parse(d); if(m.a) accion(m.a); }catch(e){} }); c.on('close', ()=>{ conns=conns.filter(x=>x!==c); pintarEstado(); }); });
+      peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch(e){} });
+      peer.on('error', e => { if(e.type==='unavailable-id'){ peer.destroy(); peer=null; codigo=''; abrirMando(); return; } $('mdEstado').textContent = 'No se ha podido conectar. Comprueba la conexión a internet.'; });
+      iv = setInterval(()=>enviar(false), 400);
+    }
+    pintarEstado();
+  }
+  return {abrir: abrirMando};
+})();
+$('bMando').onclick = () => { pausar(); mando.abrir(); };
+$('mdCerrar').onclick = () => cerrar('mMando');
+
+function iniciarMando(code){
+  show('mando'); let conn=null, peer=null, ult=null;
+  const est=$('mnEst');
+  const pintarM = s => {
+    ult=s; document.body.dataset.theme = s.estilo || A.estilo;
+    $('mnBola').textContent = s.n || '–';
+    $('mnInfo').textContent = s.screen==='final' ? '¡BINGO!' : s.screen!=='juego' ? 'La partida no ha empezado' : ('Bola '+s.count+' de 90' + (s.dicho ? ' · '+s.dicho : '') + ' · ' + (s.manual ? 'manual' : 'cada '+fmt(s.intervalo)+' s'));
+    $('mnPausa').textContent = s.manual ? 'Modo manual' : (s.paused ? (s.count ? 'Seguir' : 'Empezar') : 'Pausar');
+    $('mnPausa').disabled = s.manual;
+    $('mnCantar').textContent = s.linea ? '¡Bingo!' : '¡Línea!';
+    $('mnClaim').classList.toggle('on', !!s.claim);
+    $('mnClaimT').textContent = s.claim==='bingo' ? '¿Es correcto el bingo?' : '¿Es correcta la línea?';
+    $('mnBtns').style.opacity = s.claim ? .4 : 1;
+  };
+  const conectar = () => {
+    est.textContent='Conectando con el ordenador…';
+    if(!peer || peer.destroyed){ peer = new Peer(window.PEER_CFG || {}); peer.on('error', ()=>{ est.textContent='No encuentro el ordenador. Vuelve a escanear el código.'; }); }
+    const go = () => { conn = peer.connect(PEER_PREF+code, {reliable:true});
+      conn.on('open', ()=>{ est.textContent='✓ Conectado'; });
+      conn.on('data', d=>{ try{ pintarM(JSON.parse(d)); }catch(e){} });
+      conn.on('close', ()=>{ est.textContent='Se ha perdido la conexión. Reintentando…'; setTimeout(conectar, 2000); }); };
+    if(peer.open) go(); else peer.on('open', go);
+  };
+  $('mando').addEventListener('click', e => { const b=e.target.closest('button[data-a]'); if(!b || !conn || !conn.open) return; conn.send(JSON.stringify({a:b.dataset.a})); if(navigator.vibrate) navigator.vibrate(25); });
+  cargarJS('lib/peerjs.min.js').then(conectar).catch(()=>{ est.textContent='Hace falta internet para usar el mando.'; });
+}
+
+const codMando = new URLSearchParams(location.search).get('mando');
+if(codMando){ aplicarEstilo(); iniciarMando(codMando.replace(/[^a-z0-9]/gi,'').slice(0,12)); }
+else { aplicarEstilo(); pintarInicio(); show('inicio'); }
 window.addEventListener('beforeunload', guardarG);
 })();
 </script>

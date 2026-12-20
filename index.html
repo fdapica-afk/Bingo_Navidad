@@ -867,7 +867,7 @@ let toastT=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),1600); }
 function toggleMute(){ muted=!muted; if(muted) voz.callar(); music.update(); toast(muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado'); }
 
-const GRABADAS = [['alvaro','Álvaro','Hombre · España'],['elvira','Elvira','Mujer · España'],['ximena','Ximena','Mujer · España'],['jorge','Jorge','Hombre · México'],['dalia','Dalia','Mujer · México']];
+const GRABADAS = [['alvaro','Álvaro','Hombre · España'],['elvira','Elvira','Mujer · España'],['ximena','Ximena','Mujer · España'],['jorge','Jorge','Hombre · México'],['dalia','Dalia','Mujer · México'],['papanoel','Papá Noel','Personaje navideño'],['duende','Duende','Personaje navideño'],['reno','Reno','Personaje navideño'],['muneco','Muñeco de nieve','Personaje navideño']];
 const voz = {
   ok: 'speechSynthesis' in window,
   lista(){ return this.ok ? speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)) : []; },

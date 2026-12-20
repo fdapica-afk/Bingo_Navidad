@@ -53,7 +53,8 @@ h1,h2{margin:0}
 .player label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 input[type=range]{accent-color:var(--accent)}
 
-#premios{align-items:center;justify-content:center;padding:24px}
+#premios{align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto}
+#premios > .card{margin:auto}
 .card{background:var(--paper);color:var(--paperText);border-radius:24px;padding:36px 40px;width:min(720px,94vw);display:flex;flex-direction:column;gap:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .card label.field{display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:700}
 .card input[type=text]{height:60px;border-radius:12px;border:2px solid var(--paperText);padding:0 18px;font:600 22px var(--font);color:var(--paperText);background:#fff}
@@ -236,6 +237,64 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 #lineaOv .prizebig{display:flex;align-items:center;gap:14px;background:#fff;color:#0f3b2e;border-radius:999px;padding:14px 28px;font-size:26px}
 #toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:50;background:var(--paper);color:var(--paperText);padding:12px 24px;border-radius:999px;font-size:20px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:700px){
+  #juego{gap:10px;padding:12px 12px 16px;overflow-y:auto}
+  .top{flex-wrap:wrap;gap:8px}
+  .brand svg{width:24px;height:24px}.brand h1{font-size:22px}
+  .status{width:100%;justify-content:space-between}
+  .pill{font-size:14px;padding:7px 12px}
+  .pop{position:fixed;left:12px;right:12px;top:110px;width:auto}
+  .prizes{gap:8px}
+  .prize{flex-direction:column;align-items:flex-start;gap:0;padding:8px 10px;font-size:15px}
+  .prize svg,.prize .st{display:none}
+  .prize .lbl{font-size:12px}
+  .main{flex-direction:column;gap:10px;flex:0 0 auto}
+  .left{width:100%;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"b w" "b d" "b p";column-gap:14px;row-gap:4px;align-items:center;text-align:left}
+  .ball{--s:118px;grid-area:b}
+  .words{grid-area:w;font-size:20px;min-height:0}
+  .dicho{grid-area:d}
+  .prevlbl{display:none}
+  .prev{grid-area:p;min-height:0;gap:6px;flex-wrap:wrap}
+  .prev div{width:38px;height:38px;font-size:16px}
+  .banner{position:static;align-self:flex-start}
+  .panel{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:calc((100vw - 24px - 27px)/10);gap:3px}
+  .cell{font-size:14px;border-radius:6px}
+  .claim{flex-direction:column;align-items:stretch}
+  .claim .btn{width:100%;justify-content:center}
+  .bottom{flex-direction:column;align-items:stretch;gap:8px}
+  .bottom .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bottom .btn{width:100%;justify-content:center;height:50px;font-size:15px;padding:0 8px}
+  .bottom .k{display:none}
+  #bFull{display:none}
+  .card{padding:22px 18px;gap:16px;border-radius:18px}
+  #premios{padding:12px}
+  #premios h1.display{font-size:30px!important}
+  .bote .fila > span:first-child{min-width:0;width:100%}
+  .estilos{gap:8px}
+  .est .pv{height:70px;justify-content:center}
+  .est .pv .g{display:none}
+  .est span{font-size:14px}
+  .modal{padding:10px;align-items:flex-start}
+  .modal .card{max-height:calc(100vh - 20px)}
+  .qrbox .qr img{width:180px;height:180px}
+  #lineaOv .prizebig,#final .prizebig{font-size:19px;padding:10px 18px}
+  #final{gap:16px;padding:20px 14px}
+  #final .kicker{font-size:16px}
+  #final .btn{height:56px!important;font-size:17px!important}
+  #inicio{padding:24px 16px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #juego{overflow-y:auto;padding:10px 14px;gap:8px}
+  .main{flex:0 0 auto}
+  .left{width:190px;justify-content:flex-start}
+  .ball{--s:110px}
+  .prevlbl{display:none}
+  .panel{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:24px}
+  .cell{font-size:13px}
+  .bottom .btn{height:42px}
+  .bottom .k{display:none}
+}
 </style>
 </head>
 <body data-theme="nochebuena">
@@ -437,6 +496,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
   <div class="mprev" id="mnPrev"></div>
   <div class="mgrid" id="mnGrid"></div>
   <div class="mtabs"><button class="s" data-tab="bola">Bola grande</button><button data-tab="pan">Panel</button></div>
+  <div class="mpedir hidden" id="mnRecup"><button class="btn primary" id="mnRecupB">Recuperar el mando</button></div>
   <div id="mnCtrl" class="hidden" style="display:flex;flex-direction:column;gap:10px">
     <div class="mest">🎮 Tienes el mando</div>
     <div class="mclaim" id="mnClaim">
@@ -451,6 +511,11 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
       <button class="btn" data-a="menos">− tiempo</button>
       <button class="btn" data-a="mas">+ tiempo</button>
       <button class="btn full" data-a="soltar">Dejar el mando</button>
+    </div>
+    <div class="mpedir">
+      <div class="mest">Si alguien más tiene tu enlace del mando, cambia la llave: los enlaces anteriores dejan de servir y tú sigues con el mando.</div>
+      <button class="btn" id="mnLlave">Cambiar la llave del mando</button>
+      <button class="btn" id="mnCompartir">Compartir el enlace del mando</button>
     </div>
   </div>
 </section>
@@ -570,7 +635,7 @@ function pintar(){
   $('prL').classList.toggle('won', !!G.linea); $('prB').classList.toggle('won', !!G.bingo);
   $('prLSt').textContent = G.linea ? '¡Cantada! en la bola '+G.linea.bola : 'Sin cantar';
   $('prBSt').textContent = G.bingo ? '¡Cantado! en la bola '+G.bingo.bola : 'Sin cantar';
-  $('bCantar').textContent = G.linea ? '¡Bingo! · L' : '¡Línea! · L';
+  $('bCantar').innerHTML = '<span>' + (G.linea ? '¡Bingo!' : '¡Línea!') + '<span class="k"> · L</span></span>';
   pintarTiempo();
 }
 function pintarTiempo(){
@@ -585,7 +650,7 @@ function pintarPausa(){
   $('banner').classList.toggle('hidden', !(show || fin));
   if(fin){ $('bannerT').textContent='Han salido las 90 bolas'; $('bannerS').textContent=''; $('bannerR').textContent=''; }
   else { $('bannerT').textContent='Partida en pausa'; $('bannerS').textContent=''; $('bannerR').textContent='Espacio para seguir'; }
-  $('bPausa').textContent = A.manual ? 'Modo manual' : (paused ? 'Seguir · Espacio' : 'Pausar · Espacio');
+  $('bPausa').innerHTML = A.manual ? 'Modo manual' : '<span>' + (paused ? 'Seguir' : 'Pausar') + '<span class="k"> · Espacio</span></span>';
   $('bPausa').disabled = A.manual;
   $('bPausa').style.opacity = A.manual ? .5 : 1;
 }
@@ -1000,6 +1065,7 @@ const mando = (function(){
         c.on('data', d=>{ let m; try{ m=JSON.parse(d); }catch(e){ return; }
           if(m.llave!==undefined){ if(m.llave===llave) darMando(c); else mandar(c, {rol:'llaveMal'}); return; }
           if(m.soltar){ if(ctrl===c){ ctrl=null; mandar(c,{rol:'ver'}); } return; }
+          if(m.nuevaLlave){ if(ctrl===c){ llave = LS('bingoNavidad.llave', rnd(10)); mandar(c, {nueva: llave}); } return; }
           if(m.a && ctrl===c) accion(m.a);
         });
         c.on('close', ()=>{ conns=conns.filter(x=>x!==c); if(ctrl===c) ctrl=null; pintarEstado(); });
@@ -1023,6 +1089,7 @@ function iniciarMando(code, llaveUrl){
   const pintarRol = () => {
     $('mnCtrl').classList.toggle('hidden', rol!=='mando');
     m.classList.toggle('ctl', rol==='mando');
+    $('mnRecup').classList.toggle('hidden', !(llave && rol==='ver'));
     if(rol==='llaveMal'){ est.textContent='Este enlace de mando ya no vale. Pide uno nuevo.'; try{ localStorage.removeItem(KL); }catch(e){} llave=null; }
   };
   const pintarM = s => {
@@ -1049,7 +1116,7 @@ function iniciarMando(code, llaveUrl){
     if(!peer || peer.destroyed){ peer = new Peer(window.PEER_CFG || {}); peer.on('error', ()=>{ est.textContent='No encuentro la tele. Vuelve a escanear el código.'; }); }
     const go = () => { conn = peer.connect(PEER_PREF+code, {reliable:true});
       conn.on('open', ()=>{ est.textContent='✓ Conectado a la tele'; rol='ver'; pintarRol(); if(llave) conn.send(JSON.stringify({llave})); });
-      conn.on('data', d=>{ let o; try{ o=JSON.parse(d); }catch(e){ return; } if(o.rol){ rol=o.rol; pintarRol(); if(navigator.vibrate && rol==='mando') navigator.vibrate([60,40,60]); return; } pintarM(o); });
+      conn.on('data', d=>{ let o; try{ o=JSON.parse(d); }catch(e){ return; } if(o.nueva){ llave=o.nueva; try{ localStorage.setItem(KL, llave); }catch(e){} est.textContent='✓ Llave cambiada: los enlaces anteriores ya no sirven'; return; } if(o.rol){ rol=o.rol; pintarRol(); if(navigator.vibrate && rol==='mando') navigator.vibrate([60,40,60]); return; } pintarM(o); });
       conn.on('close', ()=>{ est.textContent='Se ha perdido la conexión. Reintentando…'; rol='ver'; pintarRol(); setTimeout(conectar, 2000); }); };
     if(peer.open) go(); else peer.on('open', go);
   };
@@ -1060,6 +1127,9 @@ function iniciarMando(code, llaveUrl){
     if(b.dataset.a==='soltar'){ send({soltar:1}); try{ localStorage.removeItem(KL); }catch(e){} llave=null; return; }
     send({a:b.dataset.a}); if(navigator.vibrate) navigator.vibrate(25);
   });
+  $('mnRecupB').onclick = () => { if(llave) send({llave}); };
+  $('mnLlave').onclick = () => { if(confirm('¿Cambiar la llave? Los enlaces del mando que hayas enviado dejarán de funcionar.')) send({nuevaLlave:1}); };
+  $('mnCompartir').onclick = async () => { const u = location.origin + location.pathname + '?mando=' + code + '&llave=' + llave; try{ if(navigator.share) await navigator.share({title:'Mando del bingo', url:u}); else { await navigator.clipboard.writeText(u); est.textContent='Enlace del mando copiado'; } }catch(e){} };
   pintarRol();
   cargarJS('lib/peerjs.min.js').then(conectar).catch(()=>{ est.textContent='Hace falta internet para verlo en el móvil.'; });
 }

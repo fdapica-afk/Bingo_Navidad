@@ -867,7 +867,7 @@ let toastT=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),1600); }
 function toggleMute(){ muted=!muted; if(muted) voz.callar(); music.update(); toast(muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado'); }
 
-const GRABADAS = [['alvaro','Álvaro','Hombre · España'],['elvira','Elvira','Mujer · España'],['ximena','Ximena','Mujer · España'],['jorge','Jorge','Hombre · México'],['dalia','Dalia','Mujer · México'],['papanoel','Papá Noel','Personaje navideño'],['duende','Duende','Personaje navideño'],['reno','Reno','Personaje navideño'],['muneco','Muñeco de nieve','Personaje navideño']];
+const GRABADAS = [['alvaro','Álvaro','Hombre · España'],['elvira','Elvira','Mujer · España'],['ximena','Ximena','Mujer · España'],['jorge','Jorge','Hombre · México'],['dalia','Dalia','Mujer · México'],['papanoel','Papá Noel','Personaje navideño'],['duende','Duende','Personaje navideño'],['reno','Reno','Personaje navideño'],['muneco','Muñeco de nieve','Personaje navideño'],['reymago','Rey Mago','Personaje navideño'],['mujer','Mujer','Voz pausada · España']];
 const OCULTAS = /helena|laura|pablo|google espa.ol de estados unidos/i;
 if(A.sinVoz || (!/^g:/.test(A.voz||'') && OCULTAS.test(A.voz||''))){ A.sinVoz = false; A.voz = 'g:alvaro'; }
 const voz = {

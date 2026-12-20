@@ -877,7 +877,7 @@ function full(){
   if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
   else document.exitFullscreen();
 }
-document.addEventListener('fullscreenchange', ()=>{ $('fullTxt').textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'; });
+// El texto del botón se queda siempre como «Pantalla completa»; se sale con Esc.
 
 document.addEventListener('keydown', e => {
   const tag = (e.target.tagName||'').toLowerCase();

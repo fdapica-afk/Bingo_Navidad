@@ -481,7 +481,7 @@ function pintarBote(){
   $('bPrecio').placeholder = 'Otro';
   $('bPcts').innerHTML = PCTS.map(p=>'<button class="chip'+(b.pct===p?' sel':'')+'" data-pct="'+p+'">'+p+' %</button>').join(' ');
   if(!b.on) return;
-  const total = Math.round(b.cartones*b.precio*100), l = Math.round(total*b.pct/100), bi = total - l;
+  const u = Math.round(b.precio*100), total = b.cartones*u; let l = Math.floor(total*b.pct/100/u)*u; if(l<u && total>u) l = u; const bi = total - l;
   $('bRes').innerHTML = 'Bote: '+euros(total/100)+' · Línea <b>'+euros(l/100)+'</b> · Bingo <b>'+euros(bi/100)+'</b>';
   $('pLinea').value = euros(l/100); $('pBingo').value = euros(bi/100);
 }

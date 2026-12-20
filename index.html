@@ -239,6 +239,39 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 #ultOv{position:fixed;inset:0;z-index:41;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle,#3a2a00 0%,#120c00 75%);color:#fff;text-align:center;padding:20px}
 #ultOv h1{font-size:clamp(60px,11vw,150px);font-weight:800;letter-spacing:-.03em;background:linear-gradient(180deg,#fff3b0,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
 #ultOv .sub{font-size:clamp(20px,2.6vw,30px);font-weight:700;color:#f2d46b}
+#mando .mcar{display:none}
+#mando.car{gap:10px;padding:12px 10px 16px}
+#mando.car .mprz,#mando.car .mbola,#mando.car .mwords,#mando.car .mdicho,#mando.car .mlbl,#mando.car .mprev,#mando.car .mgrid,#mando.car .mtop,#mando.car .mult,#mando.car #mnEst[data-ok]{display:none}
+#mando.car .mcar{display:flex;flex-direction:column;gap:10px;flex:1 0 auto}
+.mctop{display:flex;align-items:center;gap:10px}
+.mcbola{width:54px;height:54px;border-radius:50%;background:var(--ball);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset -3px -4px 0 rgba(0,0,0,.18)}
+.mcbola b{width:38px;height:38px;border-radius:50%;background:var(--ballInner);color:var(--ballText);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.mcinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mcinfo .w{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcprev{display:flex;gap:4px}
+.mcprev i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:1px 7px}
+.mccnt{font-size:13px;font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 10px;color:var(--muted);white-space:nowrap}
+.mcards{flex:1;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.mcard{background:var(--paper);color:var(--paperText);border-radius:12px;padding:6px;flex:1 1 0;max-height:300px;display:flex;flex-direction:column}
+.mcard .ch{font-size:12px;font-weight:700;padding:0 3px 5px;color:var(--paperMuted)}
+.mcard .g{flex:1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(3,1fr);border:1.5px solid var(--paperText);border-radius:6px;overflow:hidden}
+.mcard .g s,.mcard .g button{text-decoration:none;min-height:36px;display:flex;align-items:center;justify-content:center;border:0;border-right:1px solid var(--paperLine);border-bottom:1px solid var(--paperLine);background:transparent;color:var(--paperText);font:800 clamp(17px,5.4vw,26px) var(--font);position:relative;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mcard .g>:nth-child(9n){border-right:0}.mcard .g>:nth-child(n+19){border-bottom:0}
+.mcard .g s{background:repeating-linear-gradient(135deg,rgba(0,0,0,.07) 0 3px,rgba(0,0,0,.02) 3px 7px)}
+.mcard .g button.m{color:#fff}
+.mcard .g button.m::before{content:"";position:absolute;width:min(88%,42px);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--hot);opacity:.85}
+.mcard .g button span{position:relative}
+.mchint{text-align:center;font-size:12px;color:var(--muted)}
+.mcpick{background:var(--paper);color:var(--paperText);border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.mcpick h2{font-size:22px;margin:0}
+.mcpick p{margin:0;font-size:14px;color:var(--paperMuted)}
+.mcnums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mcnums button{height:64px;border-radius:14px;border:2px solid var(--paperText);background:#fff;color:var(--paperText);font-size:28px;font-weight:800}
+.mcbody{flex:1 0 auto;display:flex;flex-direction:column;gap:10px}
+.mcpick .btn,.mcbody>.btn{height:48px;width:100%;color:var(--paperText);border-color:var(--paperLine)}
+.mcbody>.btn{color:var(--text);border-color:var(--border)}
+.mcnota{text-align:center;font-size:14px;font-weight:700;color:var(--accent)}
+@media (orientation:landscape) and (max-height:520px){.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.mcard{min-height:0}.mcard .g s,.mcard .g button{min-height:30px;font-size:18px}}
 #mando .mult{text-align:center;font-weight:800;color:#2a1d00;background:linear-gradient(90deg,#d4af37,#f2d46b);border-radius:999px;padding:6px}
 #lineaOv{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(4,12,10,.82);color:#fff;text-align:center}
 #lineaOv h1{font-size:clamp(90px,14vw,180px);font-weight:800;letter-spacing:-.03em;color:#f2c94c}
@@ -476,7 +509,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
     <div class="qrbox">
       <div class="qr" id="mdQr"></div>
       <div style="flex:1 1 220px;font-size:17px">
-        <p style="margin:0 0 8px">Que cada uno escanee este código y verá las bolas en grande en su móvil. Desde aquí solo se puede mirar.</p>
+        <p style="margin:0 0 8px">Que cada uno escanee este código y verá las bolas en grande en su móvil. Quien haya pagado cartones puede cogerlos en «Mis cartones» y tacharlos en el móvil.</p>
         <p style="margin:0;color:var(--paperMuted);font-size:14px;word-break:break-all" id="mdUrl"></p>
         <div class="mEstado" id="mdEstado">Preparando…</div>
         
@@ -506,7 +539,8 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
   <div class="mlbl">Bolas anteriores</div>
   <div class="mprev" id="mnPrev"></div>
   <div class="mgrid" id="mnGrid"></div>
-  <div class="mtabs"><button class="s" data-tab="bola">Bola grande</button><button data-tab="pan">Panel</button></div>
+  <div class="mcar" id="mnCar"></div>
+  <div class="mtabs"><button class="s" data-tab="bola">Bola grande</button><button data-tab="pan">Panel</button><button data-tab="car">Mis cartones</button></div>
   <div class="mpedir hidden" id="mnRecup"><button class="btn primary" id="mnRecupB">Recuperar el mando</button></div>
   <div id="mnCtrl" class="hidden" style="display:flex;flex-direction:column;gap:10px">
     <div class="mest">🎮 Tienes el mando</div>
@@ -570,7 +604,7 @@ let timer = null, paused = true, muted = false, screen = 'inicio';
 function leer(k){ try{ return JSON.parse(localStorage.getItem(k)) || {}; }catch(e){ return {}; } }
 function guardarA(){ try{ localStorage.setItem(KEY_S, JSON.stringify(A)); }catch(e){} }
 function guardarG(){ try{ if(G && A.recordar) localStorage.setItem(KEY_G, JSON.stringify(G)); else if(!A.recordar) localStorage.removeItem(KEY_G); }catch(e){} }
-function nuevaG(pl, pb){ return {drawn:[], premios:{linea:pl, bingo:pb}, linea:null, bingo:null, actualizada:Date.now()}; }
+function nuevaG(pl, pb){ return {id:Math.random().toString(36).slice(2,8), drawn:[], premios:{linea:pl, bingo:pb}, linea:null, bingo:null, actualizada:Date.now()}; }
 
 function show(id){
   ['inicio','premios','juego','final','mando'].forEach(s => $(s).classList.toggle('hidden', s!==id));
@@ -1046,6 +1080,21 @@ const fx = (function(){
 
 function cargarJS(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
 const PEER_PREF = 'bingonav-';
+// Cartón de 90 bolas: 3 filas x 9 columnas, 5 números por fila, cada columna con 1 a 3 números
+function hacerCarton(){
+  const mezclar = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  for(;;){
+    const m = [0,1,2].map(()=>{ const c=mezclar([0,1,2,3,4,5,6,7,8]).slice(0,5); return [0,1,2,3,4,5,6,7,8].map(k=>c.includes(k)); });
+    if([0,1,2,3,4,5,6,7,8].some(c=>!m[0][c]&&!m[1][c]&&!m[2][c])) continue;
+    const g = [[],[],[]];
+    for(let c=0;c<9;c++){
+      const lo=c?c*10:1, hi=c===8?90:c*10+9, k=m.filter(f=>f[c]).length;
+      const v = mezclar(Array.from({length:hi-lo+1},(_,i)=>lo+i)).slice(0,k).sort((a,b)=>a-b);
+      let t=0; for(let f=0;f<3;f++) g[f][c] = m[f][c] ? v[t++] : 0;
+    }
+    return g;
+  }
+}
 const mando = (function(){
   let peer=null, conns=[], ultimo='', ctrl=null;
   const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
@@ -1054,9 +1103,45 @@ const mando = (function(){
   let llave = LS('bingoNavidad.llave') || LS('bingoNavidad.llave', rnd(10));
   const base = () => location.origin + location.pathname + '?mando=' + codigo;
   const urlMando = () => base() + '&llave=' + llave;
+  // Cartones repartidos a los móviles: id -> {f: números, o: móvil}. No se guardan nombres.
+  const KEY_R = 'bingoNavidad.reparto';
+  let reparto = {}; try{ reparto = JSON.parse(localStorage.getItem(KEY_R)) || {}; }catch(e){}
+  const guardarR = () => { try{ localStorage.setItem(KEY_R, JSON.stringify(reparto)); }catch(e){} };
+  const firma = g => g.flat().filter(Boolean).join('.');
+  const usada = (f, dev) => Object.values(reparto).some(r => r.f===f && r.o!==dev);
+  function nuevoCarton(dev){
+    let g, f; do{ g=hacerCarton(); f=firma(g); }while(usada(f, null));
+    let id; do{ id=String(1000+Math.floor(Math.random()*9000)); }while(reparto[id]);
+    reparto[id] = {f, o:dev}; return {id, g};
+  }
+  const puedeCambiar = () => !(screen==='juego' && G && G.drawn.length && !G.bingo);
+  const deDev = dev => Object.keys(reparto).filter(id => reparto[id].o===dev);
+  function cartones(c, m){
+    const dev = String(m.dev||'').slice(0,20); if(!dev) return;
+    c.dev = dev;
+    if(m.pedir){
+      if(!puedeCambiar()){ mandar(c, {aviso:'La partida ya ha empezado. Podrás cambiar los cartones antes de la siguiente.'}); return; }
+      const n = Math.max(1, Math.min(4, m.pedir|0));
+      deDev(dev).forEach(id => delete reparto[id]);
+      const mis = []; for(let i=0;i<n;i++) mis.push(nuevoCarton(dev));
+      guardarR(); mandar(c, {mis}); pintarEstado(); return;
+    }
+    if(Array.isArray(m.mis)){
+      const ids = new Set(m.mis.map(x=>String(x.id)));
+      deDev(dev).forEach(id => { if(!ids.has(id)) delete reparto[id]; });
+      const mis = m.mis.slice(0,4).map(x => {
+        const g = x.g, f = firma(g), id = String(x.id);
+        if(usada(f, dev)) return nuevoCarton(dev);
+        if(reparto[id] && reparto[id].o!==dev){ const n=nuevoCarton(dev); reparto[n.id].f=f; return {id:n.id, g}; }
+        reparto[id] = {f, o:dev}; return {id, g};
+      });
+      guardarR(); mandar(c, {mis}); pintarEstado();
+    }
+  }
   function estado(){
     const cur = G && G.drawn[G.drawn.length-1];
-    return {screen, n: cur||0, count: G ? G.drawn.length : 0, drawn: G ? G.drawn : [], paused, manual: A.manual, intervalo: A.intervalo, claim: claimType,
+    if(G && !G.id) G.id = rnd(6);
+    return {pid: G ? G.id : '', puede: puedeCambiar(), screen, n: cur||0, count: G ? G.drawn.length : 0, drawn: G ? G.drawn : [], paused, manual: A.manual, intervalo: A.intervalo, claim: claimType,
       linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), pl: G ? G.premios.linea||'' : '', pb: G ? G.premios.bingo||'' : '', estilo: A.estilo, dichos: A.dichos, ultima: !!(G&&G.ultima)};
   }
   function mandar(c, o){ try{ if(c.open) c.send(JSON.stringify(o)); }catch(x){} }
@@ -1075,7 +1160,8 @@ const mando = (function(){
   function pintarEstado(){
     const n=conns.filter(c=>c.open).length, el=$('mdEstado');
     if(!peer){ el.textContent='Preparando…'; el.className='mEstado'; }
-    else if(n){ el.textContent='✓ Conectados: '+n+(n>1?' móviles':' móvil'); el.className='mEstado ok'; }
+    else if(n){ const devs=new Set(conns.filter(c=>c.open&&c.dev).map(c=>c.dev)), k=Object.values(reparto).filter(r=>devs.has(r.o)).length;
+      el.textContent='✓ Conectados: '+n+(n>1?' móviles':' móvil')+(k?' · '+k+(k>1?' cartones':' cartón')+' en los móviles':''); el.className='mEstado ok'; }
     else { el.textContent = navigator.onLine ? 'Esperando a los móviles…' : 'Hace falta internet para conectar los móviles'; el.className='mEstado'; }
   }
   let llaveT=null;
@@ -1099,6 +1185,7 @@ const mando = (function(){
           if(m.llave!==undefined){ if(m.llave===llave) darMando(c); else mandar(c, {rol:'llaveMal'}); return; }
           if(m.soltar){ if(ctrl===c){ ctrl=null; mandar(c,{rol:'ver'}); } return; }
           if(m.nuevaLlave){ if(ctrl===c){ llave = LS('bingoNavidad.llave', rnd(10)); mandar(c, {nueva: llave}); } return; }
+          if(m.pedir || m.mis){ cartones(c, m); return; }
           if(m.a && ctrl===c) accion(m.a);
         });
         c.on('close', ()=>{ conns=conns.filter(x=>x!==c); if(ctrl===c) ctrl=null; pintarEstado(); });
@@ -1119,6 +1206,47 @@ function iniciarMando(code, llaveUrl){
   const est=$('mnEst'), m=$('mando'), KL='bingoNavidad.llave.'+code;
   let llave = null; try{ if(llaveUrl) localStorage.setItem(KL, llaveUrl); llave = localStorage.getItem(KL); }catch(e){ llave = llaveUrl; }
   if(llaveUrl) history.replaceState(null, '', location.pathname + '?mando=' + code);
+  // Mis cartones: se guardan en este móvil; las marcas las pone el jugador tocando
+  const KC = 'bingoNavidad.cartones.'+code;
+  let dev = null; try{ dev = localStorage.getItem('bingoNavidad.movil'); if(!dev){ dev = Math.random().toString(36).slice(2,12); localStorage.setItem('bingoNavidad.movil', dev); } }catch(e){ dev = Math.random().toString(36).slice(2,12); }
+  let C = {cards:[], marcas:[], pid:''}; try{ C = Object.assign(C, JSON.parse(localStorage.getItem(KC)) || {}); }catch(e){}
+  const guardarC = () => { try{ localStorage.setItem(KC, JSON.stringify(C)); }catch(e){} };
+  let ultS = null, eligiendo = false, nota = '', pidiendo = false;
+  const car = $('mnCar');
+  const pintarCar = () => {
+    const s = ultS, marcas = new Set(C.marcas);
+    let t = '<div class="mctop"><div class="mcbola"><b>'+(s && s.n || '–')+'</b></div><div class="mcinfo"><div class="w">'+(s ? (s.n ? '«'+letra(s.n)+'»' : 'Esperando la 1ª bola') : 'Conectando…')+'</div><div class="mcprev">'+(s ? s.drawn.slice(-6,-1).reverse().map(n=>'<i>'+n+'</i>').join('') : '')+'</div></div>'+(s ? '<div class="mccnt">Bola '+s.count+' de 90</div>' : '')+'</div>';
+    let h = '';
+    if(nota) h += '<div class="mcnota">'+nota+'</div>';
+    if(!C.cards.length || eligiendo){
+      h += '<div class="mcpick">';
+      if(!s) h += '<p>Conectando con la tele…</p>';
+      else if(!s.puede) h += '<h2>La partida ya ha empezado</h2><p>Podrás coger cartones antes de la siguiente partida.</p>';
+      else h += '<h2>¿Cuántos cartones has comprado?</h2><div class="mcnums">'+[1,2,3,4].map(n=>'<button data-pedir="'+n+'"'+(pidiendo?' disabled':'')+'>'+n+'</button>').join('')+'</div><p>Te tocan cartones al azar, distintos a los de los demás móviles.</p>';
+      if(eligiendo && C.cards.length) h += '<button class="btn" data-car="cancelar">Seguir con mis cartones</button>';
+      h += '</div>';
+    } else {
+      h += '<div class="mcards">'+C.cards.map((c,i)=>'<div class="mcard"><div class="ch">Cartón '+(i+1)+' · nº '+c.id+'</div><div class="g">'+c.g.flat().map(n=>n ? '<button data-n="'+c.id+':'+n+'"'+(marcas.has(c.id+':'+n)?' class="m"':'')+'><span>'+n+'</span></button>' : '<s></s>').join('')+'</div></div>').join('')+'</div>';
+      h += '<div class="mchint">Toca un número para tacharlo. Tócalo otra vez para quitarlo.</div>';
+      if(s && s.puede) h += '<button class="btn" data-car="cambiar">Cambiar mis cartones</button>';
+    }
+    if(!car.firstChild) car.innerHTML = '<div></div><div class="mcbody"></div>';
+    if(car.firstChild.innerHTML!==t) car.firstChild.innerHTML = t;
+    if(car.lastChild._h!==h){ car.lastChild.innerHTML = h; car.lastChild._h = h; }
+  };
+  car.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.n){ const k=b.dataset.n, i=C.marcas.indexOf(k); if(i<0) C.marcas.push(k); else C.marcas.splice(i,1); guardarC(); pintarCar(); if(navigator.vibrate) navigator.vibrate(15); return; }
+    if(b.dataset.pedir){ pidiendo = true; nota=''; send({dev, pedir:+b.dataset.pedir}); pintarCar(); return; }
+    if(b.dataset.car==='cambiar'){ eligiendo = true; nota=''; pintarCar(); return; }
+    if(b.dataset.car==='cancelar'){ eligiendo = false; pintarCar(); return; }
+  });
+  const recibirCartones = o => {
+    if(o.mis){ const nuevos = JSON.stringify(o.mis)!==JSON.stringify(C.cards); if(nuevos){ const ids=new Set(o.mis.map(c=>c.id)); C.marcas = C.marcas.filter(k=>ids.has(k.split(':')[0])); } C.cards = o.mis; guardarC(); if(eligiendo || pidiendo) nota = ''; eligiendo = false; pidiendo = false; pintarCar(); return true; }
+    if(o.aviso){ nota = o.aviso; eligiendo = false; pidiendo = false; pintarCar(); return true; }
+    return false;
+  };
+  const verTab = tab => { m.classList.toggle('pan', tab==='pan'); m.classList.toggle('car', tab==='car'); m.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('s', b.dataset.tab===tab)); if(tab==='car') pintarCar(); };
   const pintarRol = () => {
     $('mnCtrl').classList.toggle('hidden', rol!=='mando');
     m.classList.toggle('ctl', rol==='mando');
@@ -1127,6 +1255,9 @@ function iniciarMando(code, llaveUrl){
   };
   const pintarM = s => {
     document.body.dataset.theme = s.estilo || A.estilo;
+    if(s.pid && s.pid!==C.pid){ const habia = C.pid && C.cards.length; C.pid = s.pid; C.marcas = []; guardarC(); if(habia) nota = 'Nueva partida: tus cartones están limpios. Puedes seguir con ellos o cambiarlos.'; }
+    if(s.count && nota.indexOf('Nueva partida')===0) nota = '';
+    ultS = s; if(m.classList.contains('car')) pintarCar();
     const prev = s.drawn.slice(-6,-1).reverse(), set = new Set(s.drawn);
     $('mnBola').textContent = s.n || '–';
     $('mnUlt').classList.toggle('hidden', !s.ultima);
@@ -1147,16 +1278,16 @@ function iniciarMando(code, llaveUrl){
   };
   const conectar = () => {
     est.textContent='Conectando con la tele…';
-    if(!peer || peer.destroyed){ peer = new Peer(window.PEER_CFG || {}); peer.on('error', ()=>{ est.textContent='No encuentro la tele. Vuelve a escanear el código.'; }); }
+    if(!peer || peer.destroyed){ peer = new Peer(window.PEER_CFG || {}); peer.on('error', ()=>{ delete est.dataset.ok; est.textContent='No encuentro la tele. Vuelve a escanear el código.'; }); }
     const go = () => { conn = peer.connect(PEER_PREF+code, {reliable:true});
-      conn.on('open', ()=>{ est.textContent='✓ Conectado a la tele'; rol='ver'; pintarRol(); if(llave) conn.send(JSON.stringify({llave})); });
-      conn.on('data', d=>{ let o; try{ o=JSON.parse(d); }catch(e){ return; } if(o.nueva){ llave=o.nueva; try{ localStorage.setItem(KL, llave); }catch(e){} est.textContent='✓ Llave cambiada: los enlaces anteriores ya no sirven'; return; } if(o.rol){ rol=o.rol; pintarRol(); if(navigator.vibrate && rol==='mando') navigator.vibrate([60,40,60]); return; } pintarM(o); });
-      conn.on('close', ()=>{ est.textContent='Se ha perdido la conexión. Reintentando…'; rol='ver'; pintarRol(); setTimeout(conectar, 2000); }); };
+      conn.on('open', ()=>{ est.textContent='✓ Conectado a la tele'; est.dataset.ok=1; rol='ver'; pintarRol(); if(llave) conn.send(JSON.stringify({llave})); if(C.cards.length) conn.send(JSON.stringify({dev, mis:C.cards})); });
+      conn.on('data', d=>{ let o; try{ o=JSON.parse(d); }catch(e){ return; } if(o.nueva){ llave=o.nueva; try{ localStorage.setItem(KL, llave); }catch(e){} est.textContent='✓ Llave cambiada: los enlaces anteriores ya no sirven'; return; } if(o.rol){ rol=o.rol; pintarRol(); if(navigator.vibrate && rol==='mando') navigator.vibrate([60,40,60]); return; } if(recibirCartones(o)) return; pintarM(o); });
+      conn.on('close', ()=>{ est.textContent='Se ha perdido la conexión. Reintentando…'; delete est.dataset.ok; pidiendo=false; rol='ver'; pintarRol(); setTimeout(conectar, 2000); }); };
     if(peer.open) go(); else peer.on('open', go);
   };
   const send = o => { if(conn && conn.open) conn.send(JSON.stringify(o)); };
   m.addEventListener('click', e => {
-    const t=e.target.closest('[data-tab]'); if(t){ m.classList.toggle('pan', t.dataset.tab==='pan'); m.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('s', b===t)); return; }
+    const t=e.target.closest('[data-tab]'); if(t){ verTab(t.dataset.tab); try{ localStorage.setItem('bingoNavidad.tab', t.dataset.tab); }catch(e){} return; }
     const b=e.target.closest('button[data-a]'); if(!b || rol!=='mando') return;
     if(b.dataset.a==='soltar'){ send({soltar:1}); try{ localStorage.removeItem(KL); }catch(e){} llave=null; return; }
     send({a:b.dataset.a}); if(navigator.vibrate) navigator.vibrate(25);
@@ -1165,6 +1296,7 @@ function iniciarMando(code, llaveUrl){
   $('mnLlave').onclick = () => { if(confirm('¿Cambiar la llave? Los enlaces del mando que hayas enviado dejarán de funcionar.')) send({nuevaLlave:1}); };
   $('mnCompartir').onclick = async () => { const u = location.origin + location.pathname + '?mando=' + code + '&llave=' + llave; try{ if(navigator.share) await navigator.share({title:'Mando del bingo', url:u}); else { await navigator.clipboard.writeText(u); est.textContent='Enlace del mando copiado'; } }catch(e){} };
   pintarRol();
+  let tab0 = 'bola'; try{ tab0 = localStorage.getItem('bingoNavidad.tab') || 'bola'; }catch(e){} if(C.cards.length) tab0 = 'car'; verTab(tab0);
   cargarJS('lib/peerjs.min.js').then(conectar).catch(()=>{ est.textContent='Hace falta internet para verlo en el móvil.'; });
 }
 

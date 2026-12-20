@@ -340,22 +340,15 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
     <div style="display:flex;align-items:center;gap:14px"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--danger)" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><h1 class="display" style="font-size:40px">¿Qué nos jugamos?</h1></div>
     <label class="ultima"><input type="checkbox" id="uOn"><span>🌟 ¡Última partida!<small>Con cartel, música especial y el cartón a 1 €</small></span></label>
     <div class="bote">
-      <label class="tg"><input type="checkbox" id="bOn">Jugar con dinero (bote)</label>
-      <div id="bCampos" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+      <label class="tg hidden"><input type="checkbox" id="bOn" checked>Jugar con dinero (bote)</label>
+      <div id="bCampos" style="display:flex;flex-direction:column;gap:10px">
         <div class="fila"><span>Cartones vendidos</span><button class="stp" data-c="-1" aria-label="Un cartón menos">−</button><input class="num" id="bCart" type="number" min="1" max="999" inputmode="numeric"><button class="stp" data-c="1" aria-label="Un cartón más">+</button></div>
         <div class="fila"><span>Precio por cartón</span><span id="bPrecios"></span><input class="num" id="bPrecio" type="text" inputmode="decimal" aria-label="Otro precio en euros"><span>€</span></div>
         <div class="fila"><span>Para la línea</span><span id="bPcts"></span></div>
         <div class="res" id="bRes"></div>
       </div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <label class="field">Premio para la línea<input type="text" id="pLinea" maxlength="60" placeholder="Por ejemplo: caja de polvorones"></label>
-      <div class="ideas">Ideas: <button class="chip" data-for="pLinea">Turrón</button><button class="chip" data-for="pLinea">Caja de polvorones</button><button class="chip" data-for="pLinea">1 €</button><button class="chip" data-for="pLinea">Elegir el postre</button></div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <label class="field">Premio para el bingo<input type="text" id="pBingo" maxlength="60" placeholder="Por ejemplo: cesta de Navidad"></label>
-      <div class="ideas">Ideas: <button class="chip" data-for="pBingo">Cesta de Navidad</button><button class="chip" data-for="pBingo">5 €</button><button class="chip" data-for="pBingo">No fregar los platos</button><button class="chip" data-for="pBingo">Décimo de lotería</button></div>
-    </div>
+    <input type="hidden" id="pLinea"><input type="hidden" id="pBingo">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
       <button class="btn" id="bVolverIni">Volver</button>
       <button class="btn hot" id="bEmpezar" style="height:60px;font-size:20px">Empezar partida</button>
@@ -608,11 +601,10 @@ $('bContinuar').onclick = () => { const g = leer(KEY_G); if(g && g.drawn){ G = g
 $('bAjustesIni').onclick = () => abrirAjustes();
 const euros = v => v.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const PRECIOS = [0.2, 0.5, 1], PCTS = [20, 25, 30, 40, 50];
-function bote(){ return A.bote || (A.bote = {on:false, cartones:10, precio:0.2, pct:30}); }
+function bote(){ const b = A.bote || (A.bote = {cartones:10, precio:0.2, pct:30}); b.on = true; return b; }
 function pintarBote(){
   const b = bote();
   $('bOn').checked = b.on; $('bCampos').classList.toggle('hidden', !b.on);
-  document.querySelectorAll('#premios .ideas').forEach(x=>x.classList.toggle('hidden', b.on));
   $('bCart').value = b.cartones;
   $('bPrecios').innerHTML = PRECIOS.map(p=>'<button class="chip'+(b.precio===p?' sel':'')+'" data-p="'+p+'">'+euros(p)+'</button>').join(' ');
   if(document.activeElement!==$('bPrecio')) $('bPrecio').value = PRECIOS.includes(b.precio) ? '' : String(b.precio).replace('.',',');
@@ -636,9 +628,8 @@ function abrirPremios(){
   $('pLinea').value = ult.linea || ''; $('pBingo').value = ult.bingo || '';
   $('uOn').checked = false;
   pintarBote();
-  show('premios'); setTimeout(()=>(bote().on ? $('bCart') : $('pLinea')).focus(), 50);
+  show('premios'); setTimeout(()=>$('bCart').focus(), 50);
 }
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $(c.dataset.for).value = c.textContent; });
 $('bVolverIni').onclick = () => { pintarInicio(); show('inicio'); };
 $('bEmpezar').onclick = () => {
   stop(); G = nuevaG($('pLinea').value.trim(), $('pBingo').value.trim()); G.ultima = $('uOn').checked; guardarG();

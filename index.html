@@ -868,9 +868,11 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('h
 function toggleMute(){ muted=!muted; if(muted) voz.callar(); music.update(); toast(muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado'); }
 
 const GRABADAS = [['alvaro','Álvaro','Hombre · España'],['elvira','Elvira','Mujer · España'],['ximena','Ximena','Mujer · España'],['jorge','Jorge','Hombre · México'],['dalia','Dalia','Mujer · México'],['papanoel','Papá Noel','Personaje navideño'],['duende','Duende','Personaje navideño'],['reno','Reno','Personaje navideño'],['muneco','Muñeco de nieve','Personaje navideño']];
+const OCULTAS = /helena|laura|pablo|google espa.ol de estados unidos/i;
+if(A.sinVoz || (!/^g:/.test(A.voz||'') && OCULTAS.test(A.voz||''))){ A.sinVoz = false; A.voz = 'g:alvaro'; }
 const voz = {
   ok: 'speechSynthesis' in window,
-  lista(){ return this.ok ? speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)) : []; },
+  lista(){ return this.ok ? speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang) && !OCULTAS.test(v.name)) : []; },
   elegir(){
     const vs = this.lista(); if(!vs.length) return null;
     return vs.find(v=>v.voiceURI===A.voz && (v.localService || navigator.onLine)) || vs.find(v=>/es[-_]ES/i.test(v.lang) && v.localService) || vs.find(v=>/es[-_]ES/i.test(v.lang)) || vs[0];
@@ -918,7 +920,6 @@ const voz = {
     let h = vs.map((v,i)=>'<label class="voz'+(sel===v?' sel':'')+'"><input type="radio" name="voz" value="'+i+'"'+(sel===v?' checked':'')+'><span>'+esc(v.name.replace(/^Microsoft\s+/,'').replace(/\s*-\s*Spanish.*$/,''))+'<small>'+esc(v.lang)+(v.localService?'':' · necesita internet')+'</small></span><button type="button" data-prueba="'+i+'" aria-label="Escuchar '+esc(v.name)+'">'+play+'</button></label>').join('');
     h = GRABADAS.map(x=>'<label class="voz'+(g===x[0]?' sel':'')+'"><input type="radio" name="voz" value="g:'+x[0]+'"'+(g===x[0]?' checked':'')+'><span>'+x[1]+'<small>'+x[2]+' · sin internet</small></span><button type="button" data-prueba="g:'+x[0]+'" aria-label="Escuchar '+x[1]+'">'+play+'</button></label>').join('') + h;
     if(!vs.length && !GRABADAS.length) h = '<div class="voz">No hay voces en español instaladas en este ordenador.</div>';
-    h += '<label class="voz'+(A.sinVoz?' sel':'')+'"><input type="radio" name="voz" value="no"'+(A.sinVoz?' checked':'')+'><span>Sin voz</span></label>';
     box.innerHTML = h;
   }
 };

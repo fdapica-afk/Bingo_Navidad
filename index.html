@@ -875,15 +875,27 @@ $('ajListo').onclick = () => cerrar('mAjustes');
 
 function full(){
   if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
-  else document.exitFullscreen();
+  else { salirFullBoton = true; document.exitFullscreen(); }
 }
+let salirFullBoton = false;
+// Esc en pantalla completa: el navegador sale de pantalla completa y no avisa de la tecla, así que se detecta aquí.
+document.addEventListener('fullscreenchange', ()=>{
+  const boton = salirFullBoton; salirFullBoton = false;
+  if(!document.fullscreenElement && !boton) escInicio();
+});
+function escInicio(){ if(screen==='juego' && !claimType && !modalAbierto()) $('bInicio').click(); }
 // El texto del botón se queda siempre como «Pantalla completa»; se sale con Esc.
 
 document.addEventListener('keydown', e => {
   const tag = (e.target.tagName||'').toLowerCase();
   const enCampo = tag==='input' && e.target.type==='text' || tag==='select' || tag==='textarea';
   const m = modalAbierto();
-  if(e.key==='Escape'){ if(m){ cerrar(m); e.preventDefault(); } $('popTiempo').classList.add('hidden'); cerrarMenu(); ocultarLinea(); return; }
+  if(e.key==='Escape'){
+    const algoAbierto = m || !$('popTiempo').classList.contains('hidden') || !$('popMenu').classList.contains('hidden') || !$('lineaOv').classList.contains('hidden');
+    if(m){ cerrar(m); e.preventDefault(); } $('popTiempo').classList.add('hidden'); cerrarMenu(); ocultarLinea();
+    if(!algoAbierto) escInicio();
+    return;
+  }
   if(enCampo || e.ctrlKey || e.altKey || e.metaKey) return;
   if(m) return;
   const k = e.key.toLowerCase();

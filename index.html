@@ -58,6 +58,16 @@ input[type=range]{accent-color:var(--accent)}
 .card label.field{display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:700}
 .card input[type=text]{height:60px;border-radius:12px;border:2px solid var(--paperText);padding:0 18px;font:600 22px var(--font);color:var(--paperText);background:#fff}
 .ideas{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--paperMuted)}
+.bote{border:1.5px solid var(--paperLine);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.55)}
+.bote .tg{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;cursor:pointer}
+.bote .tg input{width:22px;height:22px;accent-color:var(--danger)}
+.bote .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:600}
+.bote .fila > span:first-child{min-width:150px}
+.bote .num{width:84px;height:40px;border:1.5px solid var(--paperLine);border-radius:10px;font-size:18px;font-weight:700;text-align:center}
+.bote .chip.sel{background:var(--paperText);color:var(--paper);border-color:var(--paperText)}
+.bote .stp{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--paperLine);background:#fff;font-size:22px;font-weight:700;color:var(--paperText)}
+.bote .res{font-size:18px;font-weight:700;color:var(--paperText)}
+.bote .res b{color:var(--danger)}
 .chip{height:40px;padding:0 14px;border:1.5px solid var(--paperLine);border-radius:999px;background:#fff;color:var(--paperText);font-size:15px;font-weight:600}
 .card .btn{color:var(--paperText);border-color:var(--paperText)}
 .card .btn.hot{color:var(--hotText);border-color:var(--hot)}
@@ -226,6 +236,15 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 <section id="premios" class="screen hidden">
   <div class="card">
     <div style="display:flex;align-items:center;gap:14px"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--danger)" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><h1 class="display" style="font-size:40px">¿Qué nos jugamos?</h1></div>
+    <div class="bote">
+      <label class="tg"><input type="checkbox" id="bOn">Jugar con dinero (bote)</label>
+      <div id="bCampos" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+        <div class="fila"><span>Cartones vendidos</span><button class="stp" data-c="-1" aria-label="Un cartón menos">−</button><input class="num" id="bCart" type="number" min="1" max="999" inputmode="numeric"><button class="stp" data-c="1" aria-label="Un cartón más">+</button></div>
+        <div class="fila"><span>Precio por cartón</span><span id="bPrecios"></span><input class="num" id="bPrecio" type="text" inputmode="decimal" aria-label="Otro precio en euros"><span>€</span></div>
+        <div class="fila"><span>Para la línea</span><span id="bPcts"></span></div>
+        <div class="res" id="bRes"></div>
+      </div>
+    </div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <label class="field">Premio para la línea<input type="text" id="pLinea" maxlength="60" placeholder="Por ejemplo: caja de polvorones"></label>
       <div class="ideas">Ideas: <button class="chip" data-for="pLinea">Turrón</button><button class="chip" data-for="pLinea">Caja de polvorones</button><button class="chip" data-for="pLinea">1 €</button><button class="chip" data-for="pLinea">Elegir el postre</button></div>
@@ -449,10 +468,35 @@ function pintarInicio(){
 $('bNueva').onclick = () => { abrirPremios(); };
 $('bContinuar').onclick = () => { const g = leer(KEY_G); if(g && g.drawn){ G = g; entrarJuego(); } };
 $('bAjustesIni').onclick = () => abrirAjustes();
+const euros = v => v.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const PRECIOS = [0.2, 0.5, 1], PCTS = [20, 25, 30, 40, 50];
+function bote(){ return A.bote || (A.bote = {on:false, cartones:10, precio:0.2, pct:30}); }
+function pintarBote(){
+  const b = bote();
+  $('bOn').checked = b.on; $('bCampos').classList.toggle('hidden', !b.on);
+  document.querySelectorAll('#premios .ideas').forEach(x=>x.classList.toggle('hidden', b.on));
+  $('bCart').value = b.cartones;
+  $('bPrecios').innerHTML = PRECIOS.map(p=>'<button class="chip'+(b.precio===p?' sel':'')+'" data-p="'+p+'">'+euros(p)+'</button>').join(' ');
+  if(document.activeElement!==$('bPrecio')) $('bPrecio').value = PRECIOS.includes(b.precio) ? '' : String(b.precio).replace('.',',');
+  $('bPrecio').placeholder = 'Otro';
+  $('bPcts').innerHTML = PCTS.map(p=>'<button class="chip'+(b.pct===p?' sel':'')+'" data-pct="'+p+'">'+p+' %</button>').join(' ');
+  if(!b.on) return;
+  const total = Math.round(b.cartones*b.precio*100), l = Math.round(total*b.pct/100), bi = total - l;
+  $('bRes').innerHTML = 'Bote: '+euros(total/100)+' · Línea <b>'+euros(l/100)+'</b> · Bingo <b>'+euros(bi/100)+'</b>';
+  $('pLinea').value = euros(l/100); $('pBingo').value = euros(bi/100);
+}
+function cambiarBote(f){ f(bote()); guardarA(); pintarBote(); }
+$('bOn').onchange = e => cambiarBote(b => { b.on = e.target.checked; if(!b.on){ $('pLinea').value=''; $('pBingo').value=''; } });
+$('bCart').oninput = e => { const v = parseInt(e.target.value,10); if(v>0) cambiarBote(b => b.cartones = Math.min(999, v)); };
+document.querySelectorAll('.bote .stp').forEach(x => x.onclick = () => cambiarBote(b => b.cartones = Math.max(1, Math.min(999, b.cartones + +x.dataset.c))));
+$('bPrecios').onclick = e => { const x=e.target.closest('[data-p]'); if(x) cambiarBote(b => b.precio = +x.dataset.p); };
+$('bPrecio').oninput = e => { const v = parseFloat(e.target.value.replace(',','.')); if(v>0) cambiarBote(b => b.precio = Math.round(v*100)/100); };
+$('bPcts').onclick = e => { const x=e.target.closest('[data-pct]'); if(x) cambiarBote(b => b.pct = +x.dataset.pct); };
 function abrirPremios(){
   const ult = leer(KEY_G).premios || {};
   $('pLinea').value = ult.linea || ''; $('pBingo').value = ult.bingo || '';
-  show('premios'); setTimeout(()=>$('pLinea').focus(), 50);
+  pintarBote();
+  show('premios'); setTimeout(()=>(bote().on ? $('bCart') : $('pLinea')).focus(), 50);
 }
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $(c.dataset.for).value = c.textContent; });
 $('bVolverIni').onclick = () => { pintarInicio(); show('inicio'); };

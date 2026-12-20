@@ -76,6 +76,7 @@ input[type=range]{accent-color:var(--accent)}
 
 #juego{flex-direction:column;gap:14px;padding:clamp(16px,3vh,32px) clamp(20px,3.5vw,48px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.top .brand{margin-right:auto}
 .brand{display:flex;align-items:center;gap:12px}
 .brand h1{font-size:clamp(26px,3.4vw,38px)}
 .status{display:flex;gap:10px;align-items:center;position:relative}
@@ -117,7 +118,8 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 
 .menuBtn{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px}
 .menuBtn svg{width:22px;height:22px}
-.pop.menu{width:280px;padding:12px;gap:6px}
+.menuWrap{position:relative;flex-shrink:0}
+.pop.menu{width:280px;padding:12px;gap:6px;left:0;right:auto}
 .pop.menu .btn{width:100%;justify-content:flex-start;height:46px;color:var(--paperText);border-color:transparent}
 .pop.menu .btn:hover{background:rgba(0,0,0,.06)}
 .pop.menu .k{display:none}
@@ -391,6 +393,19 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 
 <section id="juego" class="screen hidden">
   <div class="top">
+    <div class="menuWrap">
+        <button class="pill menuBtn" id="bMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+        <div class="pop menu hidden" id="popMenu" role="menu" aria-label="Menú">
+          <button class="btn" role="menuitem" id="bSacar">Sacar bola</button>
+          <button class="btn" role="menuitem" id="bPausa">Pausar · Espacio</button>
+          <button class="btn" role="menuitem" id="bRepetir">Repetir</button>
+          <button class="btn" role="menuitem" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullTxt">Pantalla completa</span></button>
+          <button class="btn" role="menuitem" id="bAjustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
+          <button class="btn" role="menuitem" id="bMando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>En el móvil</button>
+          <button class="btn" role="menuitem" id="bNuevaJ">Nueva partida</button>
+          <button class="btn" role="menuitem" id="bInicio">Inicio</button>
+        </div>
+    </div>
     <div class="brand"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" fill="var(--accent)"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg><h1 class="display" data-title>Bingo de Navidad</h1></div>
     <div class="status">
       <span class="pill ult hidden" id="ultPill">🌟 ¡Última partida!</span>
@@ -401,17 +416,6 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
         <div class="seg"><button data-mode="auto">Automático</button><button data-mode="manual">Manual (B)</button></div>
         <div class="stepper"><button id="tMenos" aria-label="Menos tiempo">−</button><div class="v"><b id="tVal">6</b><span>segundos</span></div><button id="tMas" aria-label="Más tiempo">+</button></div>
         <div class="speeds" id="speeds"></div>
-      </div>
-      <button class="pill menuBtn" id="bMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
-      <div class="pop menu hidden" id="popMenu" role="menu" aria-label="Menú">
-        <button class="btn" role="menuitem" id="bSacar">Sacar bola</button>
-        <button class="btn" role="menuitem" id="bPausa">Pausar · Espacio</button>
-        <button class="btn" role="menuitem" id="bRepetir">Repetir</button>
-        <button class="btn" role="menuitem" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullTxt">Pantalla completa</span></button>
-        <button class="btn" role="menuitem" id="bAjustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
-        <button class="btn" role="menuitem" id="bMando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>En el móvil</button>
-        <button class="btn" role="menuitem" id="bNuevaJ">Nueva partida</button>
-        <button class="btn" role="menuitem" id="bInicio">Inicio</button>
       </div>
     </div>
   </div>
@@ -875,14 +879,8 @@ $('ajListo').onclick = () => cerrar('mAjustes');
 
 function full(){
   if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
-  else { salirFullBoton = true; document.exitFullscreen(); }
+  else document.exitFullscreen();
 }
-let salirFullBoton = false;
-// Esc en pantalla completa: el navegador sale de pantalla completa y no avisa de la tecla, así que se detecta aquí.
-document.addEventListener('fullscreenchange', ()=>{
-  const boton = salirFullBoton; salirFullBoton = false;
-  if(!document.fullscreenElement && !boton) escInicio();
-});
 function escInicio(){ if(screen==='juego' && !claimType && !modalAbierto()) $('bInicio').click(); }
 // El texto del botón se queda siempre como «Pantalla completa»; se sale con Esc.
 

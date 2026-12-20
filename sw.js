@@ -1,4 +1,4 @@
-const CACHE = 'bingo-v10';
+const CACHE = 'bingo-v11';
 const VOCES = 'bingo-voces3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

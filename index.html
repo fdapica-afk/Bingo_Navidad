@@ -189,16 +189,45 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 .qrbox .qr img{width:220px;height:220px;image-rendering:pixelated}
 .mEstado{font-size:18px;font-weight:700;margin-top:6px}
 .mEstado.ok{color:#1d7a46}
-#mando{flex-direction:column;align-items:stretch;gap:14px;padding:18px;min-height:100vh;color:var(--text)}
-#mando h1{font-size:22px;margin:0;text-align:center}
-#mando .mbola{align-self:center;width:150px;height:150px;border-radius:50%;background:var(--ballBg, #fff);color:var(--ballText, #0f3b2e);display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:800;box-shadow:0 0 0 8px var(--ballRing, #c8102e)}
-#mando .minfo{text-align:center;font-size:17px;font-weight:600}
-#mando .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#mando .mbtns .btn{height:74px;font-size:21px;width:100%;justify-content:center}
+#mando{flex-direction:column;align-items:stretch;gap:12px;padding:16px 16px 24px;overflow:auto;color:var(--text)}
+#mando .mtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#mando .mtop h1{font-size:22px;margin:0}
+#mando .mtop span{font-size:15px;color:var(--muted);white-space:nowrap}
+#mando .mprz{display:flex;gap:8px}
+#mando .mprz div{flex:1;background:var(--surface);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--muted)}
+#mando .mprz b{display:block;color:var(--text);font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mando .mprz .won{background:var(--accent);color:var(--accentText)}#mando .mprz .won b{color:var(--accentText)}
+#mando .mbola{align-self:center;width:min(64vw,250px);aspect-ratio:1;border-radius:50%;background:var(--ball);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#mando .mbola span{width:76%;aspect-ratio:1;border-radius:50%;background:var(--ballInner);color:var(--ballText);display:flex;align-items:center;justify-content:center;font-size:min(29vw,112px);font-weight:800}
+#mando.ctl .mbola{width:150px}#mando.ctl .mbola span{font-size:66px}#mando.ctl .mlbl{display:none}
+#mando.pan .mbola{width:96px}#mando.pan .mbola span{font-size:44px}
+#mando .mwords{text-align:center;font-size:22px;font-weight:700}
+#mando .mdicho{text-align:center;color:var(--accent);font-weight:700;margin-top:-8px;min-height:1em}
+#mando .mprev{display:flex;gap:8px;justify-content:center}
+#mando .mprev div{width:50px;height:50px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+#mando .mgrid{display:none;grid-template-columns:repeat(10,1fr);gap:3px}
+#mando.pan .mgrid{display:grid}#mando.pan .mprev,#mando.pan .mlbl{display:none}
+#mando .mgrid i{aspect-ratio:1;border-radius:5px;background:var(--surface);font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--cellText)}
+#mando .mgrid i.on{background:var(--accent);color:var(--accentText);font-weight:700}#mando .mgrid i.cur{background:var(--ball);color:#fff;font-weight:800}
+#mando .mlbl{text-align:center;font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+#mando .mtabs{display:flex;background:var(--surface);border-radius:999px;padding:4px}
+#mando .mtabs button{flex:1;border:0;background:transparent;color:var(--text);padding:10px;border-radius:999px;font-weight:700;font-size:15px}
+#mando .mtabs button.s{background:var(--text);color:var(--bg)}
+#mando .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mando .mbtns .btn{height:64px;font-size:19px;width:100%;justify-content:center}
 #mando .mbtns .full{grid-column:1/-1}
-#mando .mclaim{display:none;gap:12px;flex-direction:column;background:rgba(255,255,255,.1);padding:12px;border-radius:16px}
+#mando .mclaim{display:none;gap:10px;flex-direction:column;background:rgba(255,255,255,.1);padding:12px;border-radius:16px}
 #mando .mclaim.on{display:flex}
-#mando .mest{text-align:center;font-size:15px;opacity:.85}
+#mando .minfo{text-align:center;font-size:17px;font-weight:700}
+#mando .mest{text-align:center;font-size:14px;color:var(--muted)}
+#mando .mpedir{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:14px}
+#mando .mpedir input{height:54px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:19px;padding:0 14px}
+#mando .mpedir .btn{height:58px;width:100%;justify-content:center;font-size:18px}
+#peticion{position:fixed;right:24px;top:24px;z-index:40;background:var(--paper);color:var(--paperText);border-radius:18px;padding:18px 20px;width:min(380px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}
+#peticion b{font-size:20px}
+#peticion .acc{display:flex;gap:10px;justify-content:flex-end}
+#peticion .btn{color:var(--paperText);border-color:var(--paperText)}
+#peticion .btn.hot{color:var(--hotText)}
 #final .btn.primary{background:#f2c94c;color:#0f3b2e;border-color:#f2c94c}
 .star{position:absolute;fill:#f2c94c}
 @media (prefers-reduced-motion:no-preference){.star{animation:tw 2.4s ease-in-out infinite alternate}}
@@ -306,7 +335,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
     <div class="g">
       <button class="btn" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullTxt">Pantalla completa</span></button>
       <button class="btn" id="bAjustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
-      <button class="btn" id="bMando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Mando móvil</button>
+      <button class="btn" id="bMando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>En el móvil</button>
       <button class="btn" id="bNuevaJ">Nueva partida</button>
       <button class="btn" id="bInicio">Inicio</button>
     </div>
@@ -375,36 +404,58 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 </div>
 
 <div class="modal hidden" id="mMando" role="dialog" aria-modal="true" aria-labelledby="mdT">
-  <div class="card" style="width:min(640px,94vw)">
-    <h2 class="display" id="mdT" style="font-size:30px">Mando desde el móvil</h2>
+  <div class="card" style="width:min(660px,94vw)">
+    <h2 class="display" id="mdT" style="font-size:30px">Ver el bingo en el móvil</h2>
     <div class="qrbox">
       <div class="qr" id="mdQr"></div>
       <div style="flex:1 1 220px;font-size:17px">
-        <p style="margin:0 0 8px">Escanea el código con la cámara del móvil y se abrirá el mando.</p>
+        <p style="margin:0 0 8px">Que cada uno escanee este código y verá las bolas en grande en su móvil. Quien quiera llevar el mando lo pide desde ahí y tú lo aceptas en la tele.</p>
         <p style="margin:0;color:var(--paperMuted);font-size:14px;word-break:break-all" id="mdUrl"></p>
         <div class="mEstado" id="mdEstado">Preparando…</div>
+        <div style="font-size:17px;margin-top:6px"><b>Mando:</b> <span id="mdQuien">nadie</span></div>
       </div>
     </div>
-    <div class="actions"><button class="btn" id="mdCerrar">Cerrar</button></div>
+    <div class="actions"><button class="btn hidden" id="mdQuitar">Quitar el mando</button><button class="btn hot" id="mdCerrar">Cerrar</button></div>
   </div>
 </div>
 
+<div id="peticion" class="hidden" role="alertdialog" aria-labelledby="ptT">
+  <b id="ptT"></b>
+  <div style="color:var(--paperMuted)">Podrá sacar bolas, pausar y cantar línea o bingo.</div>
+  <div class="acc"><button class="btn" id="ptNo">Rechazar</button><button class="btn hot" id="ptSi">Dárselo</button></div>
+</div>
+
 <section id="mando" class="screen hidden">
-  <h1 data-title>Bingo de Navidad</h1>
-  <div class="mest" id="mnEst">Conectando con el ordenador…</div>
-  <div class="mbola" id="mnBola">–</div>
-  <div class="minfo" id="mnInfo"></div>
-  <div class="mclaim" id="mnClaim">
-    <div class="minfo" id="mnClaimT">¿Es correcta?</div>
-    <div class="mbtns"><button class="btn primary" data-a="si">✓ Sí</button><button class="btn" data-a="no">✗ No</button></div>
+  <div class="mtop"><h1 data-title>Bingo de Navidad</h1><span id="mnCount"></span></div>
+  <div class="mest" id="mnEst">Conectando con la tele…</div>
+  <div class="mprz"><div id="mnPL">Línea<b id="mnPLt">–</b></div><div id="mnPB">Bingo<b id="mnPBt">–</b></div></div>
+  <div class="mbola"><span id="mnBola">–</span></div>
+  <div class="mwords" id="mnWords"></div>
+  <div class="mdicho" id="mnDicho"></div>
+  <div class="mlbl">Bolas anteriores</div>
+  <div class="mprev" id="mnPrev"></div>
+  <div class="mgrid" id="mnGrid"></div>
+  <div class="mtabs"><button class="s" data-tab="bola">Bola grande</button><button data-tab="pan">Panel</button></div>
+  <div class="mpedir" id="mnPedir">
+    <div class="mest" id="mnPedirT">¿Quieres llevar tú el mando? Pídeselo a la tele.</div>
+    <input id="mnNombre" maxlength="20" placeholder="Tu nombre" autocomplete="given-name">
+    <button class="btn primary" id="mnPedirB">Pedir el mando</button>
   </div>
-  <div class="mbtns" id="mnBtns">
-    <button class="btn primary full" data-a="sacar">Sacar bola</button>
-    <button class="btn light full" data-a="pausa" id="mnPausa">Pausar</button>
-    <button class="btn hot" data-a="cantar" id="mnCantar">¡Línea!</button>
-    <button class="btn" data-a="repetir">Repetir</button>
-    <button class="btn" data-a="menos">− tiempo</button>
-    <button class="btn" data-a="mas">+ tiempo</button>
+  <div id="mnCtrl" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+    <div class="mest">🎮 Tienes el mando</div>
+    <div class="mclaim" id="mnClaim">
+      <div class="minfo" id="mnClaimT">¿Es correcta?</div>
+      <div class="mbtns"><button class="btn primary" data-a="si">✓ Sí</button><button class="btn" data-a="no">✗ No</button></div>
+    </div>
+    <div class="mbtns" id="mnBtns">
+      <button class="btn primary full" data-a="sacar">Sacar bola</button>
+      <button class="btn light full" data-a="pausa" id="mnPausa">Pausar</button>
+      <button class="btn hot" data-a="cantar" id="mnCantar">¡Línea!</button>
+      <button class="btn" data-a="repetir">Repetir</button>
+      <button class="btn" data-a="menos">− tiempo</button>
+      <button class="btn" data-a="mas">+ tiempo</button>
+      <button class="btn full" data-a="soltar">Dejar el mando</button>
+    </div>
   </div>
 </section>
 
@@ -902,15 +953,17 @@ const fx = (function(){
 function cargarJS(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
 const PEER_PREF = 'bingonav-';
 const mando = (function(){
-  let peer=null, conns=[], ultimo='', iv=null, codigo='';
+  let peer=null, conns=[], ultimo='', codigo='', ctrl=null, pend=[];
+  const esc = t => String(t).replace(/[<&]/g, c => c==='<' ? '&lt;' : '&amp;');
   function estado(){
     const cur = G && G.drawn[G.drawn.length-1];
-    return {screen, n: cur||0, count: G ? G.drawn.length : 0, paused, manual: A.manual, intervalo: A.intervalo, claim: claimType, linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), estilo: A.estilo, dicho: cur && A.dichos && DICHOS[cur] ? DICHOS[cur] : ''};
+    return {screen, n: cur||0, count: G ? G.drawn.length : 0, drawn: G ? G.drawn : [], paused, manual: A.manual, intervalo: A.intervalo, claim: claimType,
+      linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), pl: G ? G.premios.linea||'' : '', pb: G ? G.premios.bingo||'' : '', estilo: A.estilo, dichos: A.dichos};
   }
+  function mandar(c, o){ try{ if(c.open) c.send(JSON.stringify(o)); }catch(x){} }
   function enviar(forzar){ const e=JSON.stringify(estado()); if(!forzar && e===ultimo) return; ultimo=e; conns.forEach(c=>{ try{ if(c.open) c.send(e); }catch(x){} }); }
   function accion(a){
-    if(screen!=='juego' || !G){ if(a==='sacar' && screen==='final') return; }
-    if(a==='sacar'){ if(screen!=='juego') return; if(!G.drawn.length && paused && !A.manual){ espacio(); } else sacarManual(); }
+    if(a==='sacar'){ if(screen!=='juego' || !G) return; if(!G.drawn.length && paused && !A.manual){ espacio(); } else sacarManual(); }
     else if(a==='pausa'){ if(screen==='juego') espacio(); }
     else if(a==='cantar'){ if(screen==='juego') abrirCheck(); }
     else if(a==='repetir'){ cantar(G && G.drawn[G.drawn.length-1], true); }
@@ -919,43 +972,86 @@ const mando = (function(){
     else if(a==='mas' || a==='menos'){ cambiarTiempo(a==='mas'?1:-1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); }
     setTimeout(()=>enviar(true), 50);
   }
+  function darMando(c){
+    if(ctrl && ctrl!==c) mandar(ctrl, {rol:'ver'});
+    ctrl = c; if(c){ mandar(c, {rol:'mando'}); toast('📱 '+c.nombre+' tiene el mando'); }
+    pend = pend.filter(x=>x!==c); pintarEstado(); pintarPeticion();
+  }
+  function quitar(){ if(ctrl){ mandar(ctrl, {rol:'ver'}); toast('Has quitado el mando a '+ctrl.nombre); } ctrl=null; pintarEstado(); }
+  function pintarPeticion(){
+    pend = pend.filter(c=>c.open);
+    const c = pend[0];
+    $('peticion').classList.toggle('hidden', !c);
+    if(c){ $('ptT').textContent = '📱 '+c.nombre+' quiere el mando'+(ctrl ? ' (ahora lo tiene '+ctrl.nombre+')' : ''); }
+  }
+  $('ptSi').onclick = () => { const c=pend[0]; if(c) darMando(c); };
+  $('ptNo').onclick = () => { const c=pend.shift(); if(c) mandar(c, {rol:'rechazado'}); pintarPeticion(); };
   function pintarEstado(){
     const n=conns.filter(c=>c.open).length, el=$('mdEstado');
     if(!peer){ el.textContent='Preparando…'; el.className='mEstado'; }
-    else if(n){ el.textContent='✓ Móvil conectado'+(n>1?' ('+n+')':''); el.className='mEstado ok'; }
-    else { el.textContent = navigator.onLine ? 'Esperando al móvil…' : 'Hace falta internet para conectar el móvil'; el.className='mEstado'; }
-    $('bMando').classList.toggle('hot', n>0);
+    else if(n){ el.textContent='✓ Viendo ahora: '+n+(n>1?' móviles':' móvil'); el.className='mEstado ok'; }
+    else { el.textContent = navigator.onLine ? 'Esperando a los móviles…' : 'Hace falta internet para conectar los móviles'; el.className='mEstado'; }
+    $('mdQuien').textContent = ctrl ? ctrl.nombre : 'nadie (se puede pedir desde el móvil)';
+    $('mdQuitar').classList.toggle('hidden', !ctrl);
+    $('bMando').classList.toggle('hot', !!ctrl);
   }
   async function abrirMando(){
     abrir('mMando'); pintarEstado();
     try{ await Promise.all([window.Peer ? 0 : cargarJS('lib/peerjs.min.js'), window.qrcode ? 0 : cargarJS('lib/qrcode.js')]); }
-    catch(e){ $('mdEstado').textContent='Hace falta internet para conectar el móvil'; return; }
+    catch(e){ $('mdEstado').textContent='Hace falta internet para conectar los móviles'; return; }
     if(!codigo){ codigo = Math.random().toString(36).slice(2,8); }
     const url = location.origin + location.pathname + '?mando=' + codigo;
-    const q = qrcode(0,'M'); q.addData(url); q.make(); $('mdQr').innerHTML = q.createImgTag(6, 8, 'Código QR del mando');
+    const q = qrcode(0,'M'); q.addData(url); q.make(); $('mdQr').innerHTML = q.createImgTag(6, 8, 'Código QR para ver el bingo en el móvil');
     $('mdUrl').textContent = url;
     if(!peer){
       peer = new Peer(PEER_PREF+codigo, window.PEER_CFG || {});
       peer.on('open', pintarEstado);
-      peer.on('connection', c => { conns.push(c); c.on('open', ()=>{ pintarEstado(); enviar(true); }); c.on('data', d=>{ try{ const m=JSON.parse(d); if(m.a) accion(m.a); }catch(e){} }); c.on('close', ()=>{ conns=conns.filter(x=>x!==c); pintarEstado(); }); });
+      peer.on('connection', c => {
+        conns.push(c); c.nombre = 'Alguien';
+        c.on('open', ()=>{ pintarEstado(); enviar(true); mandar(c, {rol:'ver'}); });
+        c.on('data', d=>{ let m; try{ m=JSON.parse(d); }catch(e){ return; }
+          if(m.pedir!==undefined){ c.nombre = String(m.pedir).trim().slice(0,20) || 'Alguien'; if(ctrl===c) return; if(!pend.includes(c)) pend.push(c); pintarPeticion(); if(A.campanillas && !muted) try{ sfx.campana(); }catch(e){} return; }
+          if(m.soltar){ if(ctrl===c){ ctrl=null; mandar(c,{rol:'ver'}); pintarEstado(); toast(c.nombre+' ha dejado el mando'); } return; }
+          if(m.a && ctrl===c) accion(m.a);
+        });
+        c.on('close', ()=>{ conns=conns.filter(x=>x!==c); if(ctrl===c){ ctrl=null; toast(c.nombre+' se ha desconectado'); } pintarPeticion(); pintarEstado(); });
+      });
       peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch(e){} });
-      peer.on('error', e => { if(e.type==='unavailable-id'){ peer.destroy(); peer=null; codigo=''; abrirMando(); return; } $('mdEstado').textContent = 'No se ha podido conectar. Comprueba la conexión a internet.'; });
-      iv = setInterval(()=>enviar(false), 400);
+      peer.on('error', e => { if(e.type==='unavailable-id'){ peer.destroy(); peer=null; codigo=''; abrirMando(); return; } if(e.type==='peer-unavailable') return; $('mdEstado').textContent = 'No se ha podido conectar. Comprueba la conexión a internet.'; });
+      setInterval(()=>enviar(false), 400);
     }
     pintarEstado();
   }
-  return {abrir: abrirMando};
+  return {abrir: abrirMando, quitar};
 })();
-$('bMando').onclick = () => { pausar(); mando.abrir(); };
+$('bMando').onclick = () => { mando.abrir(); };
 $('mdCerrar').onclick = () => cerrar('mMando');
+$('mdQuitar').onclick = () => mando.quitar();
 
 function iniciarMando(code){
-  show('mando'); let conn=null, peer=null, ult=null;
-  const est=$('mnEst');
+  show('mando'); let conn=null, peer=null, rol='ver';
+  const est=$('mnEst'), m=$('mando');
+  try{ $('mnNombre').value = localStorage.getItem('bingoNavidad.nombre') || ''; }catch(e){}
+  const pintarRol = () => {
+    $('mnCtrl').classList.toggle('hidden', rol!=='mando');
+    m.classList.toggle('ctl', rol==='mando');
+    $('mnPedir').classList.toggle('hidden', rol==='mando');
+    $('mnPedirB').disabled = rol==='esperando';
+    $('mnPedirB').textContent = rol==='esperando' ? 'Esperando a que te acepten…' : 'Pedir el mando';
+    $('mnPedirT').textContent = rol==='rechazado' ? 'Esta vez no te han dado el mando.' : '¿Quieres llevar tú el mando? Pídeselo a la tele.';
+  };
   const pintarM = s => {
-    ult=s; document.body.dataset.theme = s.estilo || A.estilo;
+    document.body.dataset.theme = s.estilo || A.estilo;
+    const prev = s.drawn.slice(-6,-1).reverse(), set = new Set(s.drawn);
     $('mnBola').textContent = s.n || '–';
-    $('mnInfo').textContent = s.screen==='final' ? '¡BINGO!' : s.screen!=='juego' ? 'La partida no ha empezado' : ('Bola '+s.count+' de 90' + (s.dicho ? ' · '+s.dicho : '') + ' · ' + (s.manual ? 'manual' : 'cada '+fmt(s.intervalo)+' s'));
+    $('mnWords').textContent = s.screen==='final' ? '¡BINGO!' : s.n ? '«'+letra(s.n)+'»' : 'Aún no ha salido ninguna bola';
+    $('mnDicho').textContent = s.n && s.dichos && DICHOS[s.n] ? DICHOS[s.n] : '';
+    $('mnCount').textContent = 'Bola '+s.count+' de 90';
+    $('mnPrev').innerHTML = prev.map(n=>'<div>'+n+'</div>').join('');
+    let h=''; for(let i=1;i<=90;i++) h+='<i class="'+(i===s.n?'cur':set.has(i)?'on':'')+'">'+i+'</i>'; $('mnGrid').innerHTML=h;
+    $('mnPLt').textContent = s.pl || 'Sin premio'; $('mnPBt').textContent = s.pb || 'Sin premio';
+    $('mnPL').firstChild.textContent = s.linea ? 'Línea · ¡cantada!' : 'Línea'; $('mnPB').firstChild.textContent = s.bingo ? 'Bingo · ¡cantado!' : 'Bingo';
+    $('mnPL').classList.toggle('won', s.linea); $('mnPB').classList.toggle('won', s.bingo);
     $('mnPausa').textContent = s.manual ? 'Modo manual' : (s.paused ? (s.count ? 'Seguir' : 'Empezar') : 'Pausar');
     $('mnPausa').disabled = s.manual;
     $('mnCantar').textContent = s.linea ? '¡Bingo!' : '¡Línea!';
@@ -964,16 +1060,24 @@ function iniciarMando(code){
     $('mnBtns').style.opacity = s.claim ? .4 : 1;
   };
   const conectar = () => {
-    est.textContent='Conectando con el ordenador…';
-    if(!peer || peer.destroyed){ peer = new Peer(window.PEER_CFG || {}); peer.on('error', ()=>{ est.textContent='No encuentro el ordenador. Vuelve a escanear el código.'; }); }
+    est.textContent='Conectando con la tele…';
+    if(!peer || peer.destroyed){ peer = new Peer(window.PEER_CFG || {}); peer.on('error', ()=>{ est.textContent='No encuentro la tele. Vuelve a escanear el código.'; }); }
     const go = () => { conn = peer.connect(PEER_PREF+code, {reliable:true});
-      conn.on('open', ()=>{ est.textContent='✓ Conectado'; });
-      conn.on('data', d=>{ try{ pintarM(JSON.parse(d)); }catch(e){} });
-      conn.on('close', ()=>{ est.textContent='Se ha perdido la conexión. Reintentando…'; setTimeout(conectar, 2000); }); };
+      conn.on('open', ()=>{ est.textContent='✓ Conectado a la tele'; rol='ver'; pintarRol(); });
+      conn.on('data', d=>{ let o; try{ o=JSON.parse(d); }catch(e){ return; } if(o.rol){ rol=o.rol; pintarRol(); if(navigator.vibrate && rol==='mando') navigator.vibrate([60,40,60]); return; } pintarM(o); });
+      conn.on('close', ()=>{ est.textContent='Se ha perdido la conexión. Reintentando…'; rol='ver'; pintarRol(); setTimeout(conectar, 2000); }); };
     if(peer.open) go(); else peer.on('open', go);
   };
-  $('mando').addEventListener('click', e => { const b=e.target.closest('button[data-a]'); if(!b || !conn || !conn.open) return; conn.send(JSON.stringify({a:b.dataset.a})); if(navigator.vibrate) navigator.vibrate(25); });
-  cargarJS('lib/peerjs.min.js').then(conectar).catch(()=>{ est.textContent='Hace falta internet para usar el mando.'; });
+  const send = o => { if(conn && conn.open) conn.send(JSON.stringify(o)); };
+  m.addEventListener('click', e => {
+    const t=e.target.closest('[data-tab]'); if(t){ m.classList.toggle('pan', t.dataset.tab==='pan'); m.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('s', b===t)); return; }
+    const b=e.target.closest('button[data-a]'); if(!b || rol!=='mando') return;
+    if(b.dataset.a==='soltar'){ send({soltar:1}); return; }
+    send({a:b.dataset.a}); if(navigator.vibrate) navigator.vibrate(25);
+  });
+  $('mnPedirB').onclick = () => { const n=$('mnNombre').value.trim(); if(!n){ $('mnNombre').focus(); return; } try{ localStorage.setItem('bingoNavidad.nombre', n); }catch(e){} rol='esperando'; pintarRol(); send({pedir:n}); };
+  pintarRol();
+  cargarJS('lib/peerjs.min.js').then(conectar).catch(()=>{ est.textContent='Hace falta internet para verlo en el móvil.'; });
 }
 
 const codMando = new URLSearchParams(location.search).get('mando');

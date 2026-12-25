@@ -766,6 +766,7 @@ function frase(n){
   let t = 'El ' + letra(n) + (dicho ? '. ' + dicho + '.' : n>=10 ? ', ' + CIFRA[Math.floor(n/10)] + ' ' + CIFRA[n%10] + '.' : '.');
   const k = G ? G.drawn.length : 0;
   if(k===90){ t += ' Y con esta, han salido todas las bolas.'; c.push('x90'); }
+  else if(k===80){ t += ' Quedan solo diez bolas.'; c.push('x80'); }
   return {t, c};
 }
 // Bola que se ha quedado a medio cantar (al cantar línea o pausar): se vuelve a cantar al seguir, antes de sacar otra.
@@ -819,7 +820,7 @@ $('popTiempo').onclick = e => {
 document.addEventListener('click', ()=>{ $('popTiempo').classList.add('hidden'); cerrarMenu(); });
 function cambiarTiempo(d){ A.intervalo = Math.max(0.5, Math.min(7, Math.round((A.intervalo + d*0.5)*2)/2)); guardarA(); pintarTiempo(); }
 
-const MS_LINEA = 5000; // lo que dura la pantalla de «¡LÍNEA!»
+const MS_LINEA = 3000; // lo que dura la pantalla de «¡LÍNEA!»
 let claimType = null, resumeT = null;
 function abrirCheck(){
   if(!G || G.bingo || !G.drawn.length) return;
@@ -970,7 +971,7 @@ const voz = {
   },
   guardarOffline(){
     const g = this.grabada(); if(!g || !('caches' in window) || !navigator.onLine || location.protocol.indexOf('http')!==0) return;
-    const fs = ['cl','cb','no','li','bi','x90','ul','co'];
+    const fs = ['cl','cb','no','li','bi','x80','x90','ul','co'];
     for(let n=1;n<=90;n++){ fs.push('n'+n); if(DICHOS[n]) fs.push('d'+n); }
     caches.open('bingo-voces3').then(c => Promise.all(fs.map(f => { const u='voces/'+g+'/'+f+'.mp3'; return c.match(u).then(m => m || c.add(u)); }))).catch(()=>{});
   },

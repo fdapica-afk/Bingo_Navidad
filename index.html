@@ -593,7 +593,7 @@ const KEY_S = 'bingoNavidad.ajustes', KEY_G = 'bingoNavidad.partida';
 const ESTILOS = [['nochebuena','Nochebuena'],['nevada','Noche nevada'],['gala','Nochevieja de gala'],['caramelo','Bastón de caramelo'],['chimenea','Junto a la chimenea'],['reyes','Noche de Reyes'],['pino','Pino nevado'],['clasico','Clásico']];
 const TIEMPOS = [0.5,1,2,3,4,5,6,7];
 const fmt = t => String(t).replace('.',',');
-const DICHOS = {6:'los Reyes Magos',11:'las dos patas',12:'las doce uvas',13:'la mala suerte',15:'la niña bonita',22:'los dos patitos',24:'Nochebuena',25:'¡Navidad!',28:'los Santos Inocentes',31:'Nochevieja',33:'la edad de Cristo',44:'las dos sillitas',77:'las dos banderitas',90:'el abuelo'};
+const DICHOS = {15:'la niña bonita',22:'los dos patitos',90:'el abuelo'};
 
 const U = ['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
 const D = {3:'treinta',4:'cuarenta',5:'cincuenta',6:'sesenta',7:'setenta',8:'ochenta',9:'noventa'};
@@ -671,19 +671,29 @@ function abrirPremios(){
 $('bVolverIni').onclick = () => { pintarInicio(); show('inicio'); };
 $('bEmpezar').onclick = () => {
   stop(); G = nuevaG($('pLinea').value.trim(), $('pBingo').value.trim()); G.ultima = $('uOn').checked; guardarG();
+  bolaCortada = 0; ultimaFrase = null;
   entrarJuego();
-  const espera = G.ultima ? anunciarUltima() : 1500;
-  if(!A.manual){ paused = false; pintarPausa(); programar(espera); }
+  let espera = 300;
+  if(G.ultima) espera = anunciarUltima(); else voz.decir('¡Comenzamos!', null, true, ['co']);
+  if(!A.manual){ paused = false; pintarPausa(); primeraBola(espera); }
 };
+// Espera a que termine de decir «¡Comenzamos!» y, un segundo después, saca la primera bola.
+function primeraBola(ms){
+  stop();
+  timer = setTimeout(function tick(){
+    if(voz.hablando()){ timer = setTimeout(tick, 50); return; }
+    programar(1000);
+  }, ms);
+}
 
 const panel = $('panel'); const cells = [];
 for(let n=1;n<=90;n++){ const c=document.createElement('div'); c.className='cell'; c.textContent=n; panel.appendChild(c); cells.push(c); }
 function anunciarUltima(){
   const b = bote(); $('ultSub').textContent = b.on ? 'El cartón a '+euros(b.precio)+' · ¡Mucha suerte a todos!' : '¡Mucha suerte a todos!';
   $('ultOv').classList.remove('hidden'); sfx.fanfarria();
-  setTimeout(()=>voz.decir('¡Última partida! ¡Mucha suerte a todos!', null, true, ['ul']), 700);
+  setTimeout(()=>voz.decir('¡Última partida! ¡Mucha suerte a todos! ¡Comenzamos!', null, true, ['ul','co']), 700);
   setTimeout(()=>$('ultOv').classList.add('hidden'), 4200);
-  return 5200;
+  return 4200;
 }
 $('ultOv').onclick = () => $('ultOv').classList.add('hidden');
 function entrarJuego(){ cerrarClaim(); paused = true; show('juego'); pintar(); pintarPausa(); }
@@ -727,7 +737,8 @@ function programar(ms){
   timer = setTimeout(function tick(){
     if(paused || A.manual) return;
     if(voz.hablando()){ timer = setTimeout(tick, 100); return; }
-    sacar(); programar(A.intervalo*1000);
+    if(!repasarCortada()) sacar();
+    programar(A.intervalo*1000);
   }, ms);
 }
 function sacar(){
@@ -755,11 +766,20 @@ function frase(n){
   let t = 'El ' + letra(n) + (dicho ? '. ' + dicho + '.' : n>=10 ? ', ' + CIFRA[Math.floor(n/10)] + ' ' + CIFRA[n%10] + '.' : '.');
   const k = G ? G.drawn.length : 0;
   if(k===90){ t += ' Y con esta, han salido todas las bolas.'; c.push('x90'); }
-  else if(k===80){ t += ' Quedan solo diez bolas.'; c.push('x80'); }
-  else if(k && k%15===0){ t += ' Atentos a los cartones.'; c.push('x15'); }
   return {t, c};
 }
-function cantar(n, repetir){ if(!n) return; if(!repetir || !ultimaFrase) ultimaFrase = frase(n); voz.decir(ultimaFrase.t, null, false, ultimaFrase.c); }
+// Bola que se ha quedado a medio cantar (al cantar línea o pausar): se vuelve a cantar al seguir, antes de sacar otra.
+let bolaCortada = 0;
+function cantar(n, repetir){
+  if(!n) return; if(!repetir || !ultimaFrase) ultimaFrase = frase(n);
+  bolaCortada = n;
+  voz.decir(ultimaFrase.t, null, false, ultimaFrase.c, false, () => { bolaCortada = 0; });
+}
+function repasarCortada(){
+  const n = G && G.drawn[G.drawn.length-1];
+  if(!n || bolaCortada!==n) return false;
+  cantar(n, true); return true;
+}
 function togglePausa(){
   if(!G || A.manual || G.bingo || claimType) return;
   clearTimeout(resumeT);
@@ -799,6 +819,7 @@ $('popTiempo').onclick = e => {
 document.addEventListener('click', ()=>{ $('popTiempo').classList.add('hidden'); cerrarMenu(); });
 function cambiarTiempo(d){ A.intervalo = Math.max(0.5, Math.min(7, Math.round((A.intervalo + d*0.5)*2)/2)); guardarA(); pintarTiempo(); }
 
+const MS_LINEA = 5000; // lo que dura la pantalla de «¡LÍNEA!»
 let claimType = null, resumeT = null;
 function abrirCheck(){
   if(!G || G.bingo || !G.drawn.length) return;
@@ -811,11 +832,18 @@ function abrirCheck(){
   voz.decir(claimType==='linea' ? F('¡Alto ahí! ¡Han cantado línea! ¡Vamos a ver ese cartón!','¡Han cantado línea! Vamos a comprobar') : F('¡Alto ahí! ¡Han cantado bingo! ¡Vamos a ver ese cartón!','¡Han cantado bingo! Vamos a comprobar'), null, true, [F('f','') + (claimType==='linea' ? 'cl' : 'cb')]);
 }
 function cerrarClaim(){ $('claim').classList.add('hidden'); claimType = null; }
-function reanudar(){ if(!A.manual && G && !G.bingo && G.drawn.length<90){ paused=false; pintarPausa(); programar(A.intervalo*1000); } }
+function reanudar(){
+  if(!G || G.bingo) return;
+  if(A.manual || G.drawn.length>=90){
+    if(voz.hablando()) resumeT = setTimeout(reanudar, 100); else repasarCortada();
+    return;
+  }
+  paused=false; pintarPausa(); programar(bolaCortada ? 0 : A.intervalo*1000);
+}
 $('claimNo').onclick = () => { cerrarClaim(); voz.decir(F('¡Pues no es correcto! ¡Sigue la feria, seguimos jugando!','No es correcto. ¡Seguimos jugando!'), null, false, [F('fno','no')]); resumeT = setTimeout(reanudar, 1500); };
 $('claimSi').onclick = () => {
   const t = claimType; cerrarClaim(); const bola = G.drawn.length;
-  if(t==='linea'){ G.linea = {bola}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(()=>{ ocultarLinea(); reanudar(); }, 5000); }
+  if(t==='linea'){ G.linea = {bola}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(()=>{ ocultarLinea(); reanudar(); }, MS_LINEA); }
   else { G.bingo = {bola}; guardarG(); finalBingo(); }
 };
 function mostrarLinea(){
@@ -924,39 +952,40 @@ const voz = {
     return vs.find(v=>v.voiceURI===A.voz && (v.localService || navigator.onLine)) || vs.find(v=>/es[-_]ES/i.test(v.lang) && v.localService) || vs.find(v=>/es[-_]ES/i.test(v.lang)) || vs[0];
   },
   grabada(){ const g = !A.sinVoz && /^g:/.test(A.voz||'') && A.voz.slice(2); return GRABADAS.some(x=>x[0]===g) ? g : null; },
-  audio: null, activo: false, sesion: 0,
+  audio: null, activo: false, sesion: 0, // «alFin» solo se llama si la frase termina sin que la corten
   hablando(){ return this.activo || (this.ok && speechSynthesis.speaking); },
   callar(){ this.sesion++; if(this.audio){ this.audio.pause(); this.audio=null; } this.activo=false; if(this.ok) speechSynthesis.cancel(); music.duck(false); },
-  clips(id, lista, vol, texto, fuerte){
+  clips(id, lista, vol, texto, fuerte, alFin){
     this.callar(); const s = this.sesion, cola = lista.slice(); this.activo = true; music.duck(true);
     const fin = () => { if(s!==this.sesion) return; this.activo=false; this.audio=null; music.duck(false); };
     const sig = () => {
-      if(s!==this.sesion) return; if(!cola.length) return fin();
+      if(s!==this.sesion) return; if(!cola.length){ fin(); if(alFin) alFin(); return; }
       const a = new Audio('voces/'+id+'/'+cola.shift()+'.mp3'); this.audio = a;
       a.volume = vol; 
       a.onended = () => setTimeout(sig, 40);
-      a.onerror = () => { if(s!==this.sesion) return; fin(); if(texto) this.decir(texto, null, fuerte, null, true); };
+      a.onerror = () => { if(s!==this.sesion) return; fin(); if(texto) this.decir(texto, null, fuerte, null, true, alFin); };
       a.play().catch(()=>{ if(s===this.sesion && !a.error) setTimeout(sig, 40); });
     };
     sig();
   },
   guardarOffline(){
     const g = this.grabada(); if(!g || !('caches' in window) || !navigator.onLine || location.protocol.indexOf('http')!==0) return;
-    const fs = ['cl','cb','no','li','bi','x15','x80','x90','ul'];
+    const fs = ['cl','cb','no','li','bi','x90','ul','co'];
     for(let n=1;n<=90;n++){ fs.push('n'+n); if(DICHOS[n]) fs.push('d'+n); }
     caches.open('bingo-voces3').then(c => Promise.all(fs.map(f => { const u='voces/'+g+'/'+f+'.mp3'; return c.match(u).then(m => m || c.add(u)); }))).catch(()=>{});
   },
-  decir(t, forzar, fuerte, clips, sinGrabada){
-    if(!forzar && (A.sinVoz || muted)) return;
+  decir(t, forzar, fuerte, clips, sinGrabada, alFin){
+    if(!forzar && (A.sinVoz || muted)){ if(alFin) alFin(); return; }
     const g = !forzar && !sinGrabada && clips && this.grabada();
-    if(g){ this.clips(g, clips, fuerte ? 1 : A.volVoz/100, t, fuerte); return; }
-    if(!this.ok || !t) return;
-    if(this.audio){ this.sesion++; this.audio.pause(); this.audio=null; this.activo=false; }
+    if(g){ this.clips(g, clips, fuerte ? 1 : A.volVoz/100, t, fuerte, alFin); return; }
+    if(!this.ok || !t){ if(alFin) alFin(); return; }
+    const s = ++this.sesion;
+    if(this.audio){ this.audio.pause(); this.audio=null; this.activo=false; }
     const ocupado = speechSynthesis.speaking || speechSynthesis.pending; if(ocupado) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t); const v=forzar || this.elegir();
     u.lang = v ? v.lang : 'es-ES'; try{ if(v) u.voice=v; }catch(e){}
     u.rate = 1; u.pitch = 1; u.volume = fuerte ? 1 : A.volVoz/100;
-    u.onstart=()=>music.duck(true); u.onend=u.onerror=()=>music.duck(false);
+    u.onstart=()=>music.duck(true); u.onend=u.onerror=()=>{ music.duck(false); if(alFin && s===this.sesion) alFin(); };
     if(ocupado) setTimeout(()=>speechSynthesis.speak(u), 150); else speechSynthesis.speak(u);
   },
   llenarSelect(){

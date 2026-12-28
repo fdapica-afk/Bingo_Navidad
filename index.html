@@ -691,7 +691,7 @@ function nuevaG(pl, pb){ return {id:Math.random().toString(36).slice(2,8), drawn
 
 function show(id){
   ['inicio','premios','juego','final','descanso','mando'].forEach(s => $(s).classList.toggle('hidden', s!==id));
-  screen = id; music.update(); snow.update(); fx.update();
+  screen = id; pantallaEncendida(); music.update(); snow.update(); fx.update();
 }
 function aplicarEstilo(){
   document.body.dataset.theme = A.estilo;
@@ -699,9 +699,10 @@ function aplicarEstilo(){
   snow.update();
 }
 
+// La partida a medias: la que está abierta o, si no, la guardada en este aparato.
+function enCurso(){ const g = G || (A.recordar ? leer(KEY_G) : null); return g && g.drawn && g.drawn.length && !g.bingo ? g : null; }
 function pintarInicio(){
-  const g = A.recordar ? leer(KEY_G) : {};
-  const ok = g && g.drawn && g.drawn.length && !g.bingo;
+  const g = enCurso(), ok = !!g;
   $('bContinuar').classList.toggle('hidden', !ok);
   if(ok){
     const d = new Date(g.actualizada||Date.now());
@@ -711,8 +712,8 @@ function pintarInicio(){
     $('contInfo').textContent = 'Iba por la bola '+g.drawn.length+' de 90 · '+dia+' a las '+hora;
   }
 }
-$('bNueva').onclick = () => { abrirPremios(); };
-$('bContinuar').onclick = () => { const g = leer(KEY_G); if(g && g.drawn){ G = g; entrarJuego(); } };
+$('bNueva').onclick = () => { if(enCurso()) abrir('mConfirm'); else abrirPremios(); };
+$('bContinuar').onclick = () => { const g = enCurso(); if(g){ G = g; entrarJuego(); } };
 $('bAjustesIni').onclick = () => abrirAjustes();
 const euros = v => v.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const PRECIOS = [0.2, 0.5, 1], PCTS = [20, 25, 30, 40, 50];
@@ -730,7 +731,9 @@ function pintarBote(){
   $('bRes').innerHTML = 'Bote: '+euros(total/100)+' · Línea <b>'+euros(l/100)+'</b> · Bingo <b>'+euros(bi/100)+'</b>';
   $('pLinea').value = euros(l/100); $('pBingo').value = euros(bi/100);
 }
-$('uOn').onchange = e => { const b = bote(); if(e.target.checked){ b.precioAntes = b.precio; b.on = true; b.precio = 1; } else if(b.precioAntes){ b.precio = b.precioAntes; } guardarA(); pintarBote(); };
+// La última partida va a 1 €; el precio de antes se guarda para volver a él en la siguiente.
+function precioNormal(){ const b = bote(); if(b.precioAntes){ b.precio = b.precioAntes; delete b.precioAntes; guardarA(); } }
+$('uOn').onchange = e => { const b = bote(); if(e.target.checked){ b.precioAntes = b.precio; b.precio = 1; guardarA(); } else precioNormal(); pintarBote(); };
 function cambiarBote(f){ f(bote()); guardarA(); pintarBote(); }
 $('bOn').onchange = e => cambiarBote(b => { b.on = e.target.checked; if(!b.on){ $('pLinea').value=''; $('pBingo').value=''; } });
 $('bCart').oninput = e => { const v = parseInt(e.target.value,10); if(v>0) cambiarBote(b => b.cartones = Math.min(999, v)); };
@@ -741,7 +744,7 @@ $('bPcts').onclick = e => { const x=e.target.closest('[data-pct]'); if(x) cambia
 function abrirPremios(){
   const ult = leer(KEY_G).premios || {};
   $('pLinea').value = ult.linea || ''; $('pBingo').value = ult.bingo || '';
-  $('uOn').checked = false;
+  $('uOn').checked = false; precioNormal();
   pintarBote();
   show('premios'); setTimeout(()=>$('bCart').focus(), 50);
 }
@@ -826,7 +829,7 @@ function sacar(){
   for(let n=1;n<=90;n++) if(!set.has(n)) quedan.push(n);
   const arr = new Uint32Array(1); (window.crypto||window.msCrypto).getRandomValues(arr);
   const n = quedan[arr[0] % quedan.length];
-  G.drawn.push(n); G.actualizada = Date.now(); guardarG();
+  ultimaBola = Date.now(); G.drawn.push(n); G.actualizada = Date.now(); guardarG();
   pintar(); const b=$('ball'); b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta');
   if(A.campanillas) sfx.campana();
   cantar(n);
@@ -868,8 +871,11 @@ function togglePausa(){
   if(paused){ stop(); voz.callar(); } else { programar(G.drawn.length ? 900 : 300); }
   pintarPausa();
 }
+const MS_DOBLE = 800; // dos toques más seguidos que esto cuentan como uno
+let ultimaBola = 0;
 function sacarManual(){
-  if(!G || G.bingo || claimType) return; ocultarLinea();
+  if(!G || G.bingo || claimType || Date.now()-ultimaBola<MS_DOBLE) return;
+  if(!$('lineaOv').classList.contains('hidden')){ seguirTrasLinea(); return; }
   sacar(); if(!A.manual && !paused) programar(A.intervalo*1000);
 }
 $('bSacar').onclick = sacarManual;
@@ -879,7 +885,7 @@ $('bCantar').onclick = () => abrirCheck();
 $('bAjustes').onclick = () => abrirAjustes();
 $('bInicio').onclick = () => { pausar(); pintarInicio(); show('inicio'); };
 $('bNuevaJ').onclick = () => { pausar(); abrir('mConfirm'); };
-$('cfNo').onclick = () => cerrar('mConfirm');
+$('cfNo').onclick = () => { cerrar('mConfirm'); if(screen==='inicio') $('bContinuar').click(); };
 $('cfSi').onclick = () => { cerrar('mConfirm'); abrirPremios(); };
 $('bFull').onclick = full;
 function pausar(){ clearTimeout(resumeT); if(!paused){ paused = true; stop(); voz.callar(); pintarPausa(); } }
@@ -935,19 +941,19 @@ function elegirGanadores(n){
 }
 $('claimGan').onclick = e => { const b = e.target.closest('[data-gan]'); if(b && claimType) elegirGanadores(+b.dataset.gan); };
 // Deshacer la línea o el bingo dado por bueno: se vuelve a la pregunta, con las bolas como estaban.
-let finT = null;
+let finT = null, bolaDeshecha = 0; // si se vuelve a dar por buena, vale la bola en la que se cantó
 function deshacible(){ return !G || claimType || DS || (screen!=='juego' && screen!=='final') ? '' : G.bingo ? 'bingo' : G.linea ? 'linea' : ''; }
 function deshacer(){
   const t = deshacible(); if(!t) return;
   const m = modalAbierto(); if(m) cerrar(m);
   clearTimeout(finT); pausar(); voz.callar(); ocultarLinea();
-  const n = G[t].n || 1; G[t] = null; guardarG();
+  const n = G[t].n || 1, bola = G[t].bola; G[t] = null; guardarG();
   if(screen!=='juego') show('juego');
-  preguntar(t, n); pintar(); pintarPausa();
+  preguntar(t, n); bolaDeshecha = bola; pintar(); pintarPausa();
 }
 $('bDeshacer').onclick = $('fDeshacer').onclick = deshacer;
 $('lineaDeshacer').onclick = e => { e.stopPropagation(); deshacer(); };
-function cerrarClaim(){ $('claim').classList.add('hidden'); claimType = null; }
+function cerrarClaim(){ $('claim').classList.add('hidden'); claimType = null; bolaDeshecha = 0; }
 function reanudar(){
   if(!G || G.bingo) return;
   if(A.manual || G.drawn.length>=90){
@@ -958,7 +964,7 @@ function reanudar(){
 }
 $('claimNo').onclick = () => { cerrarClaim(); voz.decir(F('¡Pues no es correcto! ¡Sigue la feria, seguimos jugando!','No es correcto. ¡Seguimos jugando!'), null, false, [F('fno','no')]); resumeT = setTimeout(reanudar, 1500); };
 $('claimSi').onclick = () => {
-  const t = claimType; cerrarClaim(); const bola = G.drawn.length;
+  const t = claimType, bola = bolaDeshecha || G.drawn.length; cerrarClaim();
   if(t==='linea'){ G.linea = {bola, n:ganadores}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(cerrarLinea, MS_LINEA); }
   else { G.bingo = {bola, n:ganadores}; guardarG(); finalBingo(); }
 };
@@ -968,6 +974,8 @@ function mostrarLinea(){
   voz.decir(F('¡Línea, línea, línea! ¡Tenemos línea, señoras y señores! ','¡¡Línea!! ¡Tenemos línea! ') + (G.premios.linea ? '¡El premio es: '+G.premios.linea+'!' : ''), null, true, [F('fli','li')]);
 }
 function ocultarLinea(){ $('lineaOv').classList.add('hidden'); }
+// Quitar el cartel de «¡LÍNEA!» para seguir jugando: en automático se reanuda; en manual, repite la bola cortada o saca otra.
+function seguirTrasLinea(){ ocultarLinea(); clearTimeout(resumeT); if(!A.manual) reanudar(); else if(!repasarCortada()) sacar(); }
 function cerrarLinea(){ if($('lineaOv').classList.contains('hidden')) return; ocultarLinea(); clearTimeout(resumeT); reanudar(); }
 $('lineaOv').onclick = cerrarLinea;
 function finalBingo(){
@@ -986,7 +994,7 @@ $('fPanel').onclick = () => { show('juego'); pintar(); $('banner').classList.rem
 $('fInicio').onclick = () => { pintarInicio(); show('inicio'); };
 
 // Descanso con cuenta atrás. Se vuelve a la pantalla de la que se salió, con la partida intacta.
-let DS = null; // {desde, fin, aviso, iv, luz}
+let DS = null; // {desde, fin, aviso, acabado, iv}
 const MIN_LETRA = {5:'cinco', 10:'diez', 15:'quince'};
 const segDescanso = () => DS ? Math.max(0, Math.ceil((DS.fin-Date.now())/1000)) : 0;
 const reloj = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -999,9 +1007,9 @@ function empezarDescanso(min){
   const m = modalAbierto(); if(m) cerrar(m);
   $('popTiempo').classList.add('hidden'); cerrarMenu(); ocultarLinea(); $('ultOv').classList.add('hidden');
   pausar();
-  DS = {desde:screen, fin:Date.now()+min*60000, aviso:false, acabado:false, iv:setInterval(pasoDescanso, 250), luz:null};
+  DS = {desde:screen, fin:Date.now()+min*60000, aviso:false, acabado:false, iv:setInterval(pasoDescanso, 250)};
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  show('descanso'); pantallaEncendida(); pintarDescanso();
+  show('descanso'); pintarDescanso();
   sfx.campana(); voz.decir('¡Pausa para el turrón! Volvemos en '+MIN_LETRA[min]+' minutos.', null, true, ['ds'+min]);
 }
 function pasoDescanso(){
@@ -1023,15 +1031,22 @@ function masDescanso(){
 }
 function acabarDescanso(){
   if(!DS) return; const desde = DS.desde;
-  clearInterval(DS.iv); if(DS.luz) DS.luz.release().catch(()=>{}); DS = null;
+  clearInterval(DS.iv); DS = null;
   voz.callar(); if(desde==='inicio') pintarInicio();
   show(desde); if(desde==='juego') reanudar();
 }
-// Que la tele no se apague durante el descanso (el navegador suelta el bloqueo si se oculta la ventana)
+// Que no se apague la pantalla durante la partida o el descanso, ni en los móviles que la siguen.
+// El navegador suelta el bloqueo al ocultar la ventana y a veces lo niega hasta que se toca la pantalla: por eso se vuelve a pedir.
+let luz = null, pidiendoLuz = false;
 function pantallaEncendida(){
-  if(!DS || !navigator.wakeLock || document.hidden) return; const d = DS;
-  navigator.wakeLock.request('screen').then(l => { if(DS===d) d.luz = l; else l.release(); }).catch(()=>{});
+  const hace = () => ['juego','final','descanso','mando'].includes(screen);
+  if(!navigator.wakeLock) return;
+  if(!hace()){ if(luz) luz.release().catch(()=>{}); luz = null; return; }
+  if(document.hidden || pidiendoLuz || (luz && !luz.released)) return;
+  pidiendoLuz = true;
+  navigator.wakeLock.request('screen').then(l => { luz = l; pidiendoLuz = false; if(!hace()) pantallaEncendida(); }, () => { pidiendoLuz = false; });
 }
+document.addEventListener('pointerdown', pantallaEncendida);
 document.addEventListener('visibilitychange', pantallaEncendida);
 ['bDescanso','bDescansoIni','fDescanso'].forEach(id => $(id).onclick = () => { cerrarMenu(); pedirDescanso(); });
 $('mdsMin').onclick = e => { const b = e.target.closest('[data-min]'); if(b) empezarDescanso(+b.dataset.min); };
@@ -1096,6 +1111,7 @@ document.addEventListener('keydown', e => {
   if(enCampo || e.ctrlKey || e.altKey || e.metaKey) return;
   if(m) return;
   const k = e.key.toLowerCase();
+  if(e.repeat && !/^[+-]$/.test(k)){ if(k===' ') e.preventDefault(); return; } // tecla mantenida: cuenta una sola vez
   if(k==='m'){ toggleMute(); return; }
   if(k==='e'){ const i=ESTILOS.findIndex(x=>x[0]===A.estilo); const sig=ESTILOS[(i+1)%ESTILOS.length]; A.estilo=sig[0]; guardarA(); aplicarEstilo(); toast('Estilo: '+sig[1]); return; }
   if(k==='p'){ full(); return; }
@@ -1109,7 +1125,7 @@ document.addEventListener('keydown', e => {
   if(e.key==='+' || e.key==='Add' || e.code==='NumpadAdd'){ cambiarTiempo(1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); return; }
   if(e.key==='-' || e.key==='Subtract' || e.code==='NumpadSubtract'){ cambiarTiempo(-1); pintar(); toast('Cada '+fmt(A.intervalo)+' segundos'); return; }
 });
-function espacio(){ if(!G) return; if(!$('lineaOv').classList.contains('hidden')){ ocultarLinea(); if(paused) togglePausa(); return; } if(A.manual) sacarManual(); else if(!G.drawn.length && paused){ paused=false; pintarPausa(); sacar(); programar(A.intervalo*1000); } else togglePausa(); }
+function espacio(){ if(!G) return; if(!$('lineaOv').classList.contains('hidden')){ seguirTrasLinea(); return; } if(A.manual) sacarManual(); else if(!G.drawn.length && paused){ paused=false; pintarPausa(); sacar(); programar(A.intervalo*1000); } else togglePausa(); }
 let toastT=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),1600); }
 function toggleMute(){ muted=!muted; if(muted) voz.callar(); music.update(); toast(muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado'); }
@@ -1126,18 +1142,25 @@ const voz = {
   },
   grabada(){ const g = !A.sinVoz && /^g:/.test(A.voz||'') && A.voz.slice(2); return GRABADAS.some(x=>x[0]===g) ? g : null; },
   audio: null, activo: false, sesion: 0, // «alFin» solo se llama si la frase termina sin que la corten
-  hablando(){ return this.activo || (this.ok && speechSynthesis.speaking); },
-  callar(){ this.sesion++; if(this.audio){ this.audio.pause(); this.audio=null; } this.activo=false; if(this.ok) speechSynthesis.cancel(); music.duck(false); },
+  colgada: false, topeT: null,
+  hablando(){ return this.activo || (this.ok && speechSynthesis.speaking && !this.colgada); },
+  callar(){ this.sesion++; clearTimeout(this.topeT); if(this.audio){ this.audio.pause(); this.audio=null; } this.activo=false; if(this.ok) speechSynthesis.cancel(); music.duck(false); },
   clips(id, lista, vol, texto, fuerte, alFin){
     this.callar(); const s = this.sesion, cola = lista.slice(); this.activo = true; music.duck(true);
     const fin = () => { if(s!==this.sesion) return; this.activo=false; this.audio=null; music.duck(false); };
     const sig = () => {
       if(s!==this.sesion) return; if(!cola.length){ fin(); if(alFin) alFin(); return; }
       const a = new Audio('voces/'+id+'/'+cola.shift()+'.mp3'); this.audio = a;
-      a.volume = vol; 
-      a.onended = () => setTimeout(sig, 40);
-      a.onerror = () => { if(s!==this.sesion) return; fin(); if(texto) this.decir(texto, null, fuerte, null, true, alFin); };
-      a.play().catch(()=>{ if(s===this.sesion && !a.error) setTimeout(sig, 40); });
+      a.volume = vol;
+      let hecho = false, pos = -1, quieto = 0;
+      const acaba = () => { if(hecho) return false; hecho = true; clearInterval(vigila); return s===this.sesion; };
+      const falla = () => { if(!acaba()) return; a.pause(); fin(); if(texto) this.decir(texto, null, fuerte, null, true, alFin); else if(alFin) alFin(); };
+      // Si el audio se queda parado 4 segundos (no carga o lo corta el sistema), se sigue con la voz del aparato.
+      const vigila = setInterval(() => { if(s!==this.sesion){ acaba(); return; } if(a.currentTime!==pos){ pos = a.currentTime; quieto = 0; } else if(++quieto>=8) falla(); }, 500);
+      a.onended = () => { if(acaba()) setTimeout(sig, 40); };
+      a.onerror = falla;
+      a.onpause = () => { if(!hecho && !a.ended && s===this.sesion) setTimeout(() => { if(!hecho && s===this.sesion) a.play().catch(()=>{}); }, 300); };
+      a.play().catch(e => { if(!a.error && e.name!=='AbortError' && acaba()) setTimeout(sig, 40); });
     };
     sig();
   },
@@ -1152,13 +1175,16 @@ const voz = {
     const g = !forzar && !sinGrabada && clips && this.grabada();
     if(g){ this.clips(g, clips, fuerte ? 1 : A.volVoz/100, t, fuerte, alFin); return; }
     if(!this.ok || !t){ if(alFin) alFin(); return; }
-    const s = ++this.sesion;
+    const s = ++this.sesion; clearTimeout(this.topeT); this.colgada = false;
     if(this.audio){ this.audio.pause(); this.audio=null; this.activo=false; }
     const ocupado = speechSynthesis.speaking || speechSynthesis.pending; if(ocupado) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t); const v=forzar || this.elegir();
     u.lang = v ? v.lang : 'es-ES'; try{ if(v) u.voice=v; }catch(e){}
     u.rate = 1; u.pitch = 1; u.volume = fuerte ? 1 : A.volVoz/100;
-    u.onstart=()=>music.duck(true); u.onend=u.onerror=()=>{ music.duck(false); if(alFin && s===this.sesion) alFin(); };
+    const acaba = () => { if(s!==this.sesion) return; clearTimeout(this.topeT); this.sesion++; music.duck(false); if(alFin) alFin(); };
+    u.onstart=()=>music.duck(true); u.onend=u.onerror=acaba;
+    // Hay voces que se cuelgan sin avisar: pasado un tiempo de sobra, se sigue sin ellas.
+    this.topeT = setTimeout(() => { if(s!==this.sesion) return; this.colgada = true; speechSynthesis.cancel(); acaba(); }, 4000+t.length*150);
     if(ocupado) setTimeout(()=>speechSynthesis.speak(u), 150); else speechSynthesis.speak(u);
   },
   llenarSelect(){
@@ -1294,6 +1320,8 @@ const fx = (function(){
 
 function cargarJS(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
 const PEER_PREF = 'bingonav-';
+const LATIDO = 4000; // la tele manda algo a los móviles al menos cada 4 segundos; si dejan de oírla, reconectan
+const cargarPeer = () => window.Peer ? Promise.resolve() : cargarJS('lib/peerjs.min.js');
 // Cartón de 90 bolas: 3 filas x 9 columnas, 5 números por fila, cada columna con 1 a 3 números
 function hacerCarton(){
   const mezclar = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -1310,7 +1338,7 @@ function hacerCarton(){
   }
 }
 const mando = (function(){
-  let peer=null, conns=[], ultimo='', ctrl=null;
+  let peer=null, conns=[], ultimo='', ctrl=null, vigilaT=null, ultEnvio=0, duenno=false, ocupada=false, sinRed=false;
   const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
   const LS = (k, v) => { try{ if(v!==undefined) localStorage.setItem(k, v); return localStorage.getItem(k); }catch(e){ return v || null; } };
   let codigo = LS('bingoNavidad.sala') || LS('bingoNavidad.sala', rnd(8));
@@ -1318,7 +1346,7 @@ const mando = (function(){
   const base = () => location.origin + location.pathname + '?mando=' + codigo;
   const urlMando = () => base() + '&llave=' + llave;
   // Cartones repartidos a los móviles: id -> {f: números, o: móvil}. No se guardan nombres.
-  const KEY_R = 'bingoNavidad.reparto';
+  const KEY_R = 'bingoNavidad.reparto', KEY_U = 'bingoNavidad.salaUso';
   let reparto = {}; try{ reparto = JSON.parse(localStorage.getItem(KEY_R)) || {}; }catch(e){}
   const guardarR = () => { try{ localStorage.setItem(KEY_R, JSON.stringify(reparto)); }catch(e){} };
   const firma = g => g.flat().filter(Boolean).join('.');
@@ -1328,7 +1356,7 @@ const mando = (function(){
     let id; do{ id=String(1000+Math.floor(Math.random()*9000)); }while(reparto[id]);
     reparto[id] = {f, o:dev}; return {id, g};
   }
-  const puedeCambiar = () => !((DS ? DS.desde : screen)==='juego' && G && G.drawn.length && !G.bingo);
+  const puedeCambiar = () => (DS ? DS.desde : screen)==='premios' || !enCurso();
   const deDev = dev => Object.keys(reparto).filter(id => reparto[id].o===dev);
   function cartones(c, m){
     const dev = String(m.dev||'').slice(0,20); if(!dev) return;
@@ -1356,10 +1384,10 @@ const mando = (function(){
     const cur = G && G.drawn[G.drawn.length-1];
     if(G && !G.id) G.id = rnd(6);
     return {pid: G ? G.id : '', puede: puedeCambiar(), screen, n: cur||0, count: G ? G.drawn.length : 0, drawn: G ? G.drawn : [], paused, manual: A.manual, intervalo: A.intervalo, claim: claimType,
-      linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), pl: G ? (G.premios.linea||'')+varios('linea') : '', pb: G ? (G.premios.bingo||'')+varios('bingo') : '', gan: ganadores, cada: claimType ? textoReparto(G.premios[claimType], ganadores) : '', des: deshacible(), estilo: A.estilo, dichos: A.dichos, ultima: !!(G&&G.ultima), desc: DS ? segDescanso() : null};
+      linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), pl: G ? (G.premios.linea||'')+varios('linea') : '', pb: G ? (G.premios.bingo||'')+varios('bingo') : '', gan: ganadores, cada: claimType ? textoReparto(G.premios[claimType], ganadores) : '', des: deshacible(), estilo: A.estilo, dichos: A.dichos, ultima: !!(G&&G.ultima), late: 1, desc: DS ? segDescanso() : null};
   }
   function mandar(c, o){ try{ if(c.open) c.send(JSON.stringify(o)); }catch(x){} }
-  function enviar(forzar){ const e=JSON.stringify(estado()); if(!forzar && e===ultimo) return; ultimo=e; conns.forEach(c=>{ try{ if(c.open) c.send(e); }catch(x){} }); }
+  function enviar(forzar){ const e=JSON.stringify(estado()); if(!forzar && e===ultimo && Date.now()-ultEnvio<LATIDO) return; ultimo=e; ultEnvio=Date.now(); conns.forEach(c=>{ try{ if(c.open) c.send(e); }catch(x){} }); }
   function accion(a){
     if(a==='sacar'){ if(screen!=='juego' || !G) return; if(!G.drawn.length && paused && !A.manual){ espacio(); } else sacarManual(); }
     else if(a==='pausa'){ if(screen==='juego') espacio(); }
@@ -1378,7 +1406,9 @@ const mando = (function(){
   function darMando(c){ if(ctrl && ctrl!==c) mandar(ctrl, {rol:'ver'}); ctrl = c; mandar(c, {rol:'mando'}); pintarEstado(); }
   function pintarEstado(){
     const n=conns.filter(c=>c.open).length, el=$('mdEstado');
-    if(!peer){ el.textContent='Preparando…'; el.className='mEstado'; }
+    if(ocupada && !n){ el.textContent='El bingo está abierto en otra ventana y los móviles van con esa. Ciérrala para usar esta.'; el.className='mEstado'; }
+    else if(sinRed && !n){ el.textContent='No se ha podido conectar. Comprueba la conexión a internet. Reintentando…'; el.className='mEstado'; }
+    else if(!peer){ el.textContent='Preparando…'; el.className='mEstado'; }
     else if(n){ const devs=new Set(conns.filter(c=>c.open&&c.dev).map(c=>c.dev)), k=Object.values(reparto).filter(r=>devs.has(r.o)).length;
       el.textContent='✓ Conectados: '+n+(n>1?' móviles':' móvil')+(k?' · '+k+(k>1?' cartones':' cartón')+' en los móviles':''); el.className='mEstado ok'; }
     else { el.textContent = navigator.onLine ? 'Esperando a los móviles…' : 'Hace falta internet para conectar los móviles'; el.className='mEstado'; }
@@ -1389,32 +1419,54 @@ const mando = (function(){
   $('mdNueva').onclick = () => { llave = LS('bingoNavidad.llave', rnd(10)); if(ctrl){ mandar(ctrl,{rol:'ver'}); ctrl=null; } $('mdQrLlave').classList.add('hidden'); toast('Llave cambiada: los enlaces de mando anteriores ya no sirven'); };
   async function abrirMando(){
     abrir('mMando'); pintarEstado();
-    try{ await Promise.all([window.Peer ? 0 : cargarJS('lib/peerjs.min.js'), window.qrcode ? 0 : cargarJS('lib/qrcode.js')]); }
+    try{ await Promise.all([cargarPeer(), window.qrcode ? 0 : cargarJS('lib/qrcode.js')]); }
     catch(e){ $('mdEstado').textContent='Hace falta internet para conectar los móviles'; return; }
     const url = base();
     const q = qrcode(0,'M'); q.addData(url); q.make(); $('mdQr').innerHTML = q.createImgTag(6, 8, 'Código QR para ver el bingo en el móvil');
     $('mdUrl').textContent = url;
-    if(!peer){
-      peer = new Peer(PEER_PREF+codigo, window.PEER_CFG || {});
-      peer.on('open', pintarEstado);
-      peer.on('connection', c => {
-        conns.push(c);
-        c.on('open', ()=>{ pintarEstado(); enviar(true); mandar(c, {rol:'ver'}); });
-        c.on('data', d=>{ let m; try{ m=JSON.parse(d); }catch(e){ return; }
-          if(m.llave!==undefined){ if(m.llave===llave) darMando(c); else mandar(c, {rol:'llaveMal'}); return; }
-          if(m.soltar){ if(ctrl===c){ ctrl=null; mandar(c,{rol:'ver'}); } return; }
-          if(m.nuevaLlave){ if(ctrl===c){ llave = LS('bingoNavidad.llave', rnd(10)); mandar(c, {nueva: llave}); } return; }
-          if(m.pedir || m.mis){ cartones(c, m); return; }
-          if(m.a && ctrl===c) accion(m.a);
-        });
-        c.on('close', ()=>{ conns=conns.filter(x=>x!==c); if(ctrl===c) ctrl=null; pintarEstado(); });
-      });
-      peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch(e){} });
-      peer.on('error', e => { if(e.type==='unavailable-id'){ peer.destroy(); peer=null; codigo = LS('bingoNavidad.sala', rnd(8)); abrirMando(); return; } if(e.type==='peer-unavailable') return; $('mdEstado').textContent = 'No se ha podido conectar. Comprueba la conexión a internet.'; });
+    conectarSala();
+  }
+  // Una sola ventana lleva la sala: mientras está abierta tiene este candado, y las demás no le quitan los móviles.
+  function pedirSala(){
+    if(duenno || !navigator.locks) return Promise.resolve(true);
+    return new Promise(ok => navigator.locks.request('bingoNavidad.sala', {ifAvailable:true}, l => { duenno = !!l; ok(duenno); return l ? new Promise(()=>{}) : undefined; }).catch(() => ok(true)));
+  }
+  async function conectarSala(){
+    ocupada = !(await pedirSala());
+    if(!ocupada){
+      if(!peer || peer.destroyed) crearPeer(); else if(peer.disconnected) try{ peer.reconnect(); }catch(e){}
+    }
+    if(!vigilaT){
       setInterval(()=>enviar(false), 400);
+      vigilaT = setInterval(() => { if(ocupada ? modalAbierto()==='mMando' || performance.now()<15000 : !peer || peer.destroyed || peer.disconnected) conectarSala(); }, 3000);
     }
     pintarEstado();
   }
+  function crearPeer(){
+    peer = new Peer(PEER_PREF+codigo, window.PEER_CFG || {});
+    peer.on('open', () => { sinRed = false; pintarEstado(); });
+    peer.on('connection', c => {
+      conns.push(c); LS(KEY_U, Date.now());
+      c.on('open', ()=>{ pintarEstado(); enviar(true); mandar(c, {rol:'ver'}); });
+      c.on('data', d=>{ let m; try{ m=JSON.parse(d); }catch(e){ return; }
+        if(m.llave!==undefined){
+          if(m.dev) c.dev = String(m.dev).slice(0,20);
+          if(m.llave!==llave) mandar(c, {rol:'llaveMal'});
+          else if(!m.auto || !ctrl || !ctrl.open || ctrl.dev===c.dev) darMando(c); // al reconectar solo, no se lo quita a otro
+          return;
+        }
+        if(m.soltar){ if(ctrl===c){ ctrl=null; mandar(c,{rol:'ver'}); } return; }
+        if(m.nuevaLlave){ if(ctrl===c){ llave = LS('bingoNavidad.llave', rnd(10)); mandar(c, {nueva: llave}); } return; }
+        if(m.pedir || m.mis){ cartones(c, m); return; }
+        if(m.a && ctrl===c) accion(m.a);
+      });
+      c.on('close', ()=>{ conns=conns.filter(x=>x!==c); if(ctrl===c) ctrl=null; pintarEstado(); });
+    });
+    // El código de la sala no cambia nunca: si sigue ocupado por una conexión anterior, se reintenta hasta que se libere.
+    peer.on('error', e => { if(e.type==='peer-unavailable') return; sinRed = e.type!=='unavailable-id'; pintarEstado(); });
+  }
+  // Al recargar la tele, vuelve a conectar sola si hoy ha habido móviles.
+  if(!new URLSearchParams(location.search).get('mando') && Date.now()-(+LS(KEY_U)||0) < 12*3600e3) cargarPeer().then(conectarSala).catch(()=>{});
   return {abrir: abrirMando};
 })();
 $('bMando').onclick = () => { mando.abrir(); };
@@ -1503,15 +1555,35 @@ function iniciarMando(code, llaveUrl){
     if(enDesc){ $('mnDescT').textContent = !s.desc ? '¡Se acabó el descanso!' : s.desc<=60 ? '¡Id volviendo a la mesa!' : '¡Pausa para el turrón!'; $('mnDescR').textContent = reloj(s.desc); abrirMin(false); }
     $('mnBtns').style.opacity = s.claim ? .4 : 1;
   };
+  // Reintenta sola hasta encontrar la tele. «vez» descarta lo que llegue de intentos anteriores.
+  let vez = 0, reT = null, espera = 2000, oido = 0, late = false, teniaMando = true;
   const conectar = () => {
-    est.textContent='Conectando con la tele…';
-    if(!peer || peer.destroyed){ peer = new Peer(window.PEER_CFG || {}); peer.on('error', ()=>{ delete est.dataset.ok; est.textContent='No encuentro la tele. Vuelve a escanear el código.'; }); }
-    const go = () => { conn = peer.connect(PEER_PREF+code, {reliable:true});
-      conn.on('open', ()=>{ est.textContent='✓ Conectado a la tele'; est.dataset.ok=1; rol='ver'; pintarRol(); if(llave) conn.send(JSON.stringify({llave})); if(C.cards.length) conn.send(JSON.stringify({dev, mis:C.cards})); });
-      conn.on('data', d=>{ let o; try{ o=JSON.parse(d); }catch(e){ return; } if(o.nueva){ llave=o.nueva; try{ localStorage.setItem(KL, llave); }catch(e){} est.textContent='✓ Llave cambiada: los enlaces anteriores ya no sirven'; return; } if(o.rol){ rol=o.rol; pintarRol(); if(navigator.vibrate && rol==='mando') navigator.vibrate([60,40,60]); return; } if(recibirCartones(o)) return; pintarM(o); });
-      conn.on('close', ()=>{ est.textContent='Se ha perdido la conexión. Reintentando…'; delete est.dataset.ok; pidiendo=false; rol='ver'; pintarRol(); setTimeout(conectar, 2000); }); };
+    clearTimeout(reT); const v = ++vez, viejo = conn; conn = null; if(viejo) try{ viejo.close(); }catch(e){}
+    if(!est.dataset.no) est.textContent='Conectando con la tele…';
+    const falla = () => {
+      if(v!==vez) return; vez++; clearTimeout(reT);
+      if(rol==='mando') teniaMando = true;
+      delete est.dataset.ok; est.dataset.no=1; est.textContent='No encuentro la tele. Reintentando… Si no conecta, vuelve a escanear el código.';
+      pidiendo=false; rol='ver'; pintarRol();
+      reT = setTimeout(conectar, espera); espera = Math.min(espera*1.5, 8000);
+    };
+    reT = setTimeout(falla, 12000);
+    if(!peer || peer.destroyed || peer.disconnected){ if(peer) peer.destroy(); peer = new Peer(window.PEER_CFG || {}); peer.on('error', () => { if(!conn || !conn.open) alFallar(); }); }
+    alFallar = falla;
+    const go = () => { if(v!==vez) return; const c = conn = peer.connect(PEER_PREF+code, {reliable:true});
+      c.on('open', ()=>{ if(v!==vez) return; clearTimeout(reT); espera=2000; oido=Date.now(); late=false; est.textContent='✓ Conectado a la tele'; est.dataset.ok=1; delete est.dataset.no; rol='ver'; pintarRol();
+        if(llave && teniaMando) send({llave, dev, auto:yaConectado}); yaConectado = 1; teniaMando = false;
+        if(C.cards.length) send({dev, mis:C.cards}); });
+      c.on('data', d=>{ if(v!==vez) return; oido=Date.now(); let o; try{ o=JSON.parse(d); }catch(e){ return; } if(o.nueva){ llave=o.nueva; try{ localStorage.setItem(KL, llave); }catch(e){} est.textContent='✓ Llave cambiada: los enlaces anteriores ya no sirven'; return; } if(o.rol){ rol=o.rol; pintarRol(); if(navigator.vibrate && rol==='mando') navigator.vibrate([60,40,60]); return; } if(recibirCartones(o)) return; if(o.late) late = true; pintarM(o); });
+      c.on('close', falla); };
     if(peer.open) go(); else peer.on('open', go);
   };
+  let alFallar = () => {}, yaConectado = 0;
+  const comprobar = () => { if(conn && conn.open && late && !document.hidden && Date.now()-oido>LATIDO*2.5) alFallar(); };
+  setInterval(comprobar, 1000);
+  // Al desbloquear el móvil o volver internet, no espera al siguiente intento.
+  const volver = () => { if(!document.hidden && window.Peer && (!conn || !conn.open || Date.now()-oido>LATIDO*2.5)){ if(rol==='mando') teniaMando = true; espera = 2000; conectar(); } };
+  document.addEventListener('visibilitychange', volver); addEventListener('online', volver);
   const send = o => { if(conn && conn.open) conn.send(JSON.stringify(o)); };
   m.addEventListener('click', e => {
     const t=e.target.closest('[data-tab]'); if(t){ verTab(t.dataset.tab); try{ localStorage.setItem('bingoNavidad.tab', t.dataset.tab); }catch(e){} return; }
@@ -1519,12 +1591,12 @@ function iniciarMando(code, llaveUrl){
     if(b.dataset.a==='soltar'){ send({soltar:1}); try{ localStorage.removeItem(KL); }catch(e){} llave=null; return; }
     send({a:b.dataset.a}); if(navigator.vibrate) navigator.vibrate(25);
   });
-  $('mnRecupB').onclick = () => { if(llave) send({llave}); };
+  $('mnRecupB').onclick = () => { if(llave) send({llave, dev}); };
   $('mnLlave').onclick = () => { if(confirm('¿Cambiar la llave? Los enlaces del mando que hayas enviado dejarán de funcionar.')) send({nuevaLlave:1}); };
   $('mnCompartir').onclick = async () => { const u = location.origin + location.pathname + '?mando=' + code + '&llave=' + llave; try{ if(navigator.share) await navigator.share({title:'Mando del bingo', url:u}); else { await navigator.clipboard.writeText(u); est.textContent='Enlace del mando copiado'; } }catch(e){} };
   pintarRol();
   let tab0 = 'bola'; try{ tab0 = localStorage.getItem('bingoNavidad.tab') || 'bola'; }catch(e){} if(C.cards.length) tab0 = 'car'; verTab(tab0);
-  cargarJS('lib/peerjs.min.js').then(conectar).catch(()=>{ est.textContent='Hace falta internet para verlo en el móvil.'; });
+  cargarPeer().then(conectar).catch(()=>{ est.textContent='Hace falta internet para verlo en el móvil.'; });
 }
 
 const codMando = new URLSearchParams(location.search).get('mando');

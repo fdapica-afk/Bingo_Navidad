@@ -897,12 +897,12 @@ function reanudar(){
     if(voz.hablando()) resumeT = setTimeout(reanudar, 100); else repasarCortada();
     return;
   }
-  paused=false; pintarPausa(); programar(bolaCortada ? 0 : A.intervalo*1000);
+  paused=false; pintarPausa(); programar(1000); // un segundo después de volver a los números, sea cual sea el tiempo entre bolas
 }
 $('claimNo').onclick = () => { cerrarClaim(); voz.decir(F('¡Pues no es correcto! ¡Sigue la feria, seguimos jugando!','No es correcto. ¡Seguimos jugando!'), null, false, [F('fno','no')]); resumeT = setTimeout(reanudar, 1500); };
 $('claimSi').onclick = () => {
   const t = claimType; cerrarClaim(); const bola = G.drawn.length;
-  if(t==='linea'){ G.linea = {bola}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(()=>{ ocultarLinea(); reanudar(); }, MS_LINEA); }
+  if(t==='linea'){ G.linea = {bola}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(cerrarLinea, MS_LINEA); }
   else { G.bingo = {bola}; guardarG(); finalBingo(); }
 };
 function mostrarLinea(){
@@ -911,7 +911,8 @@ function mostrarLinea(){
   voz.decir(F('¡Línea, línea, línea! ¡Tenemos línea, señoras y señores! ','¡¡Línea!! ¡Tenemos línea! ') + (G.premios.linea ? '¡El premio es: '+G.premios.linea+'!' : ''), null, true, [F('fli','li')]);
 }
 function ocultarLinea(){ $('lineaOv').classList.add('hidden'); }
-$('lineaOv').onclick = () => { ocultarLinea(); };
+function cerrarLinea(){ if($('lineaOv').classList.contains('hidden')) return; ocultarLinea(); clearTimeout(resumeT); reanudar(); }
+$('lineaOv').onclick = cerrarLinea;
 function finalBingo(){
   stop(); paused = true; voz.callar();
   $('finPrizeTxt').textContent = G.premios.bingo || 'el honor del bingo';
@@ -1031,7 +1032,7 @@ document.addEventListener('keydown', e => {
   const m = modalAbierto();
   if(e.key==='Escape'){
     const algoAbierto = m || !$('popTiempo').classList.contains('hidden') || !$('popMenu').classList.contains('hidden') || !$('lineaOv').classList.contains('hidden');
-    if(m){ cerrar(m); e.preventDefault(); } $('popTiempo').classList.add('hidden'); cerrarMenu(); ocultarLinea();
+    if(m){ cerrar(m); e.preventDefault(); } $('popTiempo').classList.add('hidden'); cerrarMenu(); if(!m) cerrarLinea();
     if(!algoAbierto) escInicio();
     return;
   }

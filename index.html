@@ -105,6 +105,11 @@ body[data-theme="clasico"] .dicho{color:var(--accent)}
 .claim{display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--paperText);border-radius:14px;padding:10px 14px;border:3px solid var(--danger);flex-wrap:wrap}
 .claim strong{font-size:clamp(17px,1.7vw,22px);margin-right:auto}
 .claim .btn.ok{background:#2f8a57;border-color:#2f8a57;color:#fff}
+.claim .ganan{order:1;flex-basis:100%;flex-wrap:wrap}
+.ganan{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600}
+.ganan button{width:44px;height:44px;border-radius:10px;border:2px solid var(--paperText);background:transparent;color:var(--paperText);font-size:19px;font-weight:800}
+.ganan button.sel{background:var(--paperText);color:var(--paper)}
+.claim .cada{margin-left:10px;font-size:18px;font-weight:700}
 .claim .btn.no{background:#fff;border-color:var(--paperText);color:var(--paperText)}
 .panel{flex:1 1 auto;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:clamp(4px,.7vh,8px);min-height:0}
 .cell{border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(15px,2.9vh,30px);background:var(--surface);color:var(--cellText);font-variant-numeric:tabular-nums;transition:background .3s}
@@ -232,6 +237,9 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 #mando .mbtns .full{grid-column:1/-1}
 #mando .mclaim{display:none;gap:10px;flex-direction:column;background:rgba(255,255,255,.1);padding:12px;border-radius:16px}
 #mando .mclaim.on{display:flex}
+#mando .ganan{justify-content:center;gap:8px}
+#mando .ganan button{width:52px;height:48px;border-color:var(--text);color:var(--text)}
+#mando .ganan button.sel{background:var(--text);color:var(--bg)}
 #mando .minfo{text-align:center;font-size:17px;font-weight:700}
 #mando .mest{text-align:center;font-size:14px;color:var(--muted)}
 #mando .mpedir{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:14px}
@@ -311,6 +319,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
 @keyframes late{from{transform:scale(1)}to{transform:scale(1.04)}}
 #mando .mdesc{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:10px 12px;text-align:center;font-size:17px;font-weight:700}
 #mando .mdesc b{display:block;font-size:54px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--accent)}
+#lineaOv .btn{border-color:#fff;color:#fff;margin-top:10px}
 #toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:50;background:var(--paper);color:var(--paperText);padding:12px 24px;border-radius:999px;font-size:20px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -337,6 +346,9 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
   .panel{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:calc((100vw - 24px - 27px)/10);gap:3px}
   .cell{font-size:14px;border-radius:6px}
   .claim{flex-direction:column;align-items:stretch}
+  .claim .ganan{justify-content:center}
+  .claim .ganan{order:0;flex-basis:auto}
+  .claim .cada{flex-basis:100%;margin:0;text-align:center}
   .claim .btn{width:100%;justify-content:center}
   .bottom{flex-direction:column;align-items:stretch;gap:8px}
   .bottom .g{display:grid;grid-template-columns:1fr;gap:8px}
@@ -430,6 +442,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
           <button class="btn" role="menuitem" id="bSacar">Sacar bola</button>
           <button class="btn" role="menuitem" id="bPausa">Pausar · Espacio</button>
           <button class="btn" role="menuitem" id="bRepetir">Repetir</button>
+          <button class="btn hidden" role="menuitem" id="bDeshacer">Deshacer la línea</button>
           <button class="btn" role="menuitem" id="bDescanso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 2v3M12.5 2v3"/></svg>Descanso</button>
           <button class="btn" role="menuitem" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullTxt">Pantalla completa</span></button>
           <button class="btn" role="menuitem" id="bAjustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
@@ -468,6 +481,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
       <div class="panel" id="panel"></div>
       <div class="claim hidden" id="claim" role="group" aria-labelledby="claimT">
         <strong id="claimT">¿Es correcta la línea?</strong>
+        <div class="ganan" id="claimGan" role="group" aria-label="¿Cuántos han ganado?"><span>Ganadores</span><button data-gan="1" aria-pressed="false">1</button><button data-gan="2" aria-pressed="false">2</button><button data-gan="3" aria-pressed="false">3</button><button data-gan="4" aria-pressed="false">4</button><div class="cada hidden" id="claimCada" role="status"></div></div>
         <button class="btn ok" id="claimSi">✓ Sí, es correcta</button>
         <button class="btn no" id="claimNo">✗ No, seguimos</button>
       </div>
@@ -489,6 +503,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
   <div style="font-size:18px;color:#ffe3e7" id="finInfo"></div>
   <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;justify-content:center">
     <button class="btn primary" id="fNueva" style="height:64px;font-size:21px">Nueva partida</button>
+    <button class="btn" id="fDeshacer" style="height:64px">Deshacer</button>
     <button class="btn" id="fPanel" style="height:64px">Ver cómo quedó el panel</button>
     <button class="btn" id="fDescanso" style="height:64px">Descanso</button>
     <button class="btn" id="fInicio" style="height:64px">Inicio</button>
@@ -607,6 +622,8 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
     <div class="mest">🎮 Tienes el mando</div>
     <div class="mclaim" id="mnClaim">
       <div class="minfo" id="mnClaimT">¿Es correcta?</div>
+      <div class="ganan" id="mnGan" role="group" aria-label="¿Cuántos han ganado?"><span>Ganadores</span><button data-a="gan1" aria-pressed="false">1</button><button data-a="gan2" aria-pressed="false">2</button><button data-a="gan3" aria-pressed="false">3</button><button data-a="gan4" aria-pressed="false">4</button></div>
+      <div class="minfo hidden" id="mnCada"></div>
       <div class="mbtns"><button class="btn primary" data-a="si">✓ Sí</button><button class="btn" data-a="no">✗ No</button></div>
     </div>
     <div class="mbtns" id="mnBtns">
@@ -616,6 +633,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
       <button class="btn" data-a="repetir">Repetir</button>
       <button class="btn" data-a="menos">− tiempo</button>
       <button class="btn" data-a="mas">+ tiempo</button>
+      <button class="btn full hidden" id="mnDeshacer" data-a="deshacer">Deshacer</button>
       <button class="btn full" id="mnDescB" aria-expanded="false">Descanso</button>
       <div class="full hidden" id="mnDescM" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><button class="btn light" data-a="desc5">5 min</button><button class="btn light" data-a="desc10">10 min</button><button class="btn light" data-a="desc15">15 min</button></div>
       <button class="btn full" data-a="soltar">Dejar el mando</button>
@@ -639,6 +657,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
   <h1>¡LÍNEA!</h1>
   <div class="prizebig"><span>Premio:</span><strong id="lineaPrize"></strong></div>
   <div style="font-size:22px;font-weight:700">¡Ahora, a por el bingo!</div>
+  <button class="btn" id="lineaDeshacer">Deshacer</button>
 </div>
 <div id="toast" class="hidden" role="status"></div>
 <div class="sr" aria-live="polite" id="live"></div>
@@ -768,8 +787,9 @@ function pintar(){
   $('prev').innerHTML = prev.map(n=>'<div>'+n+'</div>').join('');
   $('prLTxt').textContent = G.premios.linea || 'Sin premio'; $('prBTxt').textContent = G.premios.bingo || 'Sin premio';
   $('prL').classList.toggle('won', !!G.linea); $('prB').classList.toggle('won', !!G.bingo);
-  $('prLSt').textContent = G.linea ? '¡Cantada! en la bola '+G.linea.bola : 'Sin cantar';
-  $('prBSt').textContent = G.bingo ? '¡Cantado! en la bola '+G.bingo.bola : 'Sin cantar';
+  $('prLSt').textContent = G.linea ? '¡Cantada! en la bola '+G.linea.bola+varios('linea') : 'Sin cantar';
+  $('prBSt').textContent = G.bingo ? '¡Cantado! en la bola '+G.bingo.bola+varios('bingo') : 'Sin cantar';
+  $('bDeshacer').classList.toggle('hidden', !deshacible()); $('bDeshacer').textContent = G.bingo ? 'Deshacer el bingo' : 'Deshacer la línea';
   $('bCantar').innerHTML = '<span>' + (G.linea ? '¡Bingo!' : '¡Línea!') + '<span class="k"> · L</span></span>';
   pintarTiempo();
 }
@@ -884,12 +904,49 @@ function abrirCheck(){
   if(!G || G.bingo || !G.drawn.length) return;
   if(claimType) return; clearTimeout(resumeT);
   pausar(); ocultarLinea();
-  claimType = G.linea ? 'bingo' : 'linea';
+  preguntar(G.linea ? 'bingo' : 'linea', 1);
+  voz.decir(claimType==='linea' ? F('¡Alto ahí! ¡Han cantado línea! ¡Vamos a ver ese cartón!','¡Han cantado línea! Vamos a comprobar') : F('¡Alto ahí! ¡Han cantado bingo! ¡Vamos a ver ese cartón!','¡Han cantado bingo! Vamos a comprobar'), null, true, [F('f','') + (claimType==='linea' ? 'cl' : 'cb')]);
+}
+function preguntar(tipo, n){
+  claimType = tipo; elegirGanadores(n);
   $('claimT').textContent = claimType==='linea' ? '¿Es correcta la línea?' : '¿Es correcto el bingo?';
   $('claimSi').textContent = claimType==='linea' ? '✓ Sí, es correcta' : '✓ Sí, es correcto';
   $('claim').classList.remove('hidden'); $('claimSi').focus();
-  voz.decir(claimType==='linea' ? F('¡Alto ahí! ¡Han cantado línea! ¡Vamos a ver ese cartón!','¡Han cantado línea! Vamos a comprobar') : F('¡Alto ahí! ¡Han cantado bingo! ¡Vamos a ver ese cartón!','¡Han cantado bingo! Vamos a comprobar'), null, true, [F('f','') + (claimType==='linea' ? 'cl' : 'cb')]);
 }
+// Premio entre varios: a cada uno, un múltiplo de 10 céntimos (hay que pagarlo en monedas) y se avisa de lo que sobra.
+let ganadores = 1;
+function repartir(premio, n){
+  const m = /^([\d.]+),(\d\d)\s*€$/.exec(premio||''); if(!m || n<2) return null;
+  const total = +m[1].replace(/\./g,'')*100 + +m[2]; if(!total) return null;
+  const paso = total>=n*10 ? 10 : 1, cada = Math.floor(total/n/paso)*paso;
+  return {n, cada: euros(cada/100), sobra: total-cada*n ? euros((total-cada*n)/100) : ''};
+}
+function textoReparto(premio, n){
+  if(n<2) return '';
+  const r = repartir(premio, n); if(!r) return 'A repartir entre '+n;
+  return r.cada+' para cada uno'+(r.sobra ? ' · sobran '+r.sobra : '');
+}
+function varios(t){ const n = G[t] && G[t].n || 1, r = repartir(G.premios[t], n); return n<2 ? '' : ' · '+(r ? n+' × '+r.cada : n+' ganadores'); }
+function premioGanado(t, nada){ const n = G[t].n || 1, p = G.premios[t]; return !p ? (n>1 ? n+' ganadores' : nada) : p+(n>1 ? ' entre '+n+' · '+textoReparto(p, n) : ''); }
+function elegirGanadores(n){
+  ganadores = n; const t = claimType ? textoReparto(G.premios[claimType], n) : '';
+  document.querySelectorAll('#claimGan button').forEach(b => { b.classList.toggle('sel', +b.dataset.gan===n); b.setAttribute('aria-pressed', String(+b.dataset.gan===n)); });
+  $('claimCada').textContent = t; $('claimCada').classList.toggle('hidden', !t);
+}
+$('claimGan').onclick = e => { const b = e.target.closest('[data-gan]'); if(b && claimType) elegirGanadores(+b.dataset.gan); };
+// Deshacer la línea o el bingo dado por bueno: se vuelve a la pregunta, con las bolas como estaban.
+let finT = null;
+function deshacible(){ return !G || claimType || DS || (screen!=='juego' && screen!=='final') ? '' : G.bingo ? 'bingo' : G.linea ? 'linea' : ''; }
+function deshacer(){
+  const t = deshacible(); if(!t) return;
+  const m = modalAbierto(); if(m) cerrar(m);
+  clearTimeout(finT); pausar(); voz.callar(); ocultarLinea();
+  const n = G[t].n || 1; G[t] = null; guardarG();
+  if(screen!=='juego') show('juego');
+  preguntar(t, n); pintar(); pintarPausa();
+}
+$('bDeshacer').onclick = $('fDeshacer').onclick = deshacer;
+$('lineaDeshacer').onclick = e => { e.stopPropagation(); deshacer(); };
 function cerrarClaim(){ $('claim').classList.add('hidden'); claimType = null; }
 function reanudar(){
   if(!G || G.bingo) return;
@@ -902,11 +959,11 @@ function reanudar(){
 $('claimNo').onclick = () => { cerrarClaim(); voz.decir(F('¡Pues no es correcto! ¡Sigue la feria, seguimos jugando!','No es correcto. ¡Seguimos jugando!'), null, false, [F('fno','no')]); resumeT = setTimeout(reanudar, 1500); };
 $('claimSi').onclick = () => {
   const t = claimType; cerrarClaim(); const bola = G.drawn.length;
-  if(t==='linea'){ G.linea = {bola}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(cerrarLinea, MS_LINEA); }
-  else { G.bingo = {bola}; guardarG(); finalBingo(); }
+  if(t==='linea'){ G.linea = {bola, n:ganadores}; guardarG(); pintar(); mostrarLinea(); resumeT = setTimeout(cerrarLinea, MS_LINEA); }
+  else { G.bingo = {bola, n:ganadores}; guardarG(); finalBingo(); }
 };
 function mostrarLinea(){
-  $('lineaPrize').textContent = G.premios.linea || 'el honor de la línea';
+  $('lineaPrize').textContent = premioGanado('linea', 'el honor de la línea');
   $('lineaOv').classList.remove('hidden'); sfx.fanfarria();
   voz.decir(F('¡Línea, línea, línea! ¡Tenemos línea, señoras y señores! ','¡¡Línea!! ¡Tenemos línea! ') + (G.premios.linea ? '¡El premio es: '+G.premios.linea+'!' : ''), null, true, [F('fli','li')]);
 }
@@ -915,10 +972,10 @@ function cerrarLinea(){ if($('lineaOv').classList.contains('hidden')) return; oc
 $('lineaOv').onclick = cerrarLinea;
 function finalBingo(){
   stop(); paused = true; voz.callar();
-  $('finPrizeTxt').textContent = G.premios.bingo || 'el honor del bingo';
+  $('finPrizeTxt').textContent = premioGanado('bingo', 'el honor del bingo');
   $('finInfo').textContent = 'En la bola '+G.bingo.bola + (G.linea ? ' · la línea se cantó en la bola '+G.linea.bola : '');
   pintarEstrellas(); show('final'); sfx.fanfarria();
-  setTimeout(()=>voz.decir(F('¡Bingo, bingo, bingo! ¡Tenemos bingo! ','¡¡Bingo!! ¡¡Bingo!! ¡Tenemos bingo! ') + (G.premios.bingo ? '¡El premio es: '+G.premios.bingo+'! ' : '') + F('¡Enhorabuena al afortunado!','¡Enhorabuena!'), null, true, [F('fbi','bi')]), 900);
+  finT = setTimeout(()=>voz.decir(F('¡Bingo, bingo, bingo! ¡Tenemos bingo! ','¡¡Bingo!! ¡¡Bingo!! ¡Tenemos bingo! ') + (G.premios.bingo ? '¡El premio es: '+G.premios.bingo+'! ' : '') + F('¡Enhorabuena al afortunado!','¡Enhorabuena!'), null, true, [F('fbi','bi')]), 900);
 }
 function pintarEstrellas(){
   const pos=[[6,10,48],[19,25,26],[86,12,56],[93,34,24],[75,20,20],[5,68,36],[92,78,44],[26,86,22],[69,86,28],[14,43,18],[81,55,16],[44,8,20]];
@@ -1299,7 +1356,7 @@ const mando = (function(){
     const cur = G && G.drawn[G.drawn.length-1];
     if(G && !G.id) G.id = rnd(6);
     return {pid: G ? G.id : '', puede: puedeCambiar(), screen, n: cur||0, count: G ? G.drawn.length : 0, drawn: G ? G.drawn : [], paused, manual: A.manual, intervalo: A.intervalo, claim: claimType,
-      linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), pl: G ? G.premios.linea||'' : '', pb: G ? G.premios.bingo||'' : '', estilo: A.estilo, dichos: A.dichos, ultima: !!(G&&G.ultima), desc: DS ? segDescanso() : null};
+      linea: !!(G&&G.linea), bingo: !!(G&&G.bingo), pl: G ? (G.premios.linea||'')+varios('linea') : '', pb: G ? (G.premios.bingo||'')+varios('bingo') : '', gan: ganadores, cada: claimType ? textoReparto(G.premios[claimType], ganadores) : '', des: deshacible(), estilo: A.estilo, dichos: A.dichos, ultima: !!(G&&G.ultima), desc: DS ? segDescanso() : null};
   }
   function mandar(c, o){ try{ if(c.open) c.send(JSON.stringify(o)); }catch(x){} }
   function enviar(forzar){ const e=JSON.stringify(estado()); if(!forzar && e===ultimo) return; ultimo=e; conns.forEach(c=>{ try{ if(c.open) c.send(e); }catch(x){} }); }
@@ -1310,6 +1367,8 @@ const mando = (function(){
     else if(a==='repetir'){ cantar(G && G.drawn[G.drawn.length-1], true); }
     else if(a==='si'){ if(claimType) $('claimSi').click(); }
     else if(a==='no'){ if(claimType) $('claimNo').click(); }
+    else if(/^gan[1-4]$/.test(a)){ if(claimType) elegirGanadores(+a.slice(3)); }
+    else if(a==='deshacer') deshacer();
     else if(a==='desc5' || a==='desc10' || a==='desc15') empezarDescanso(+a.slice(4));
     else if(a==='descmas') masDescanso();
     else if(a==='descfin') acabarDescanso();
@@ -1436,6 +1495,9 @@ function iniciarMando(code, llaveUrl){
     $('mnCantar').textContent = s.linea ? '¡Bingo!' : '¡Línea!';
     $('mnClaim').classList.toggle('on', !!s.claim);
     $('mnClaimT').textContent = s.claim==='bingo' ? '¿Es correcto el bingo?' : '¿Es correcta la línea?';
+    $('mnGan').querySelectorAll('button').forEach(b => { const si = b.dataset.a==='gan'+(s.gan||1); b.classList.toggle('sel', si); b.setAttribute('aria-pressed', String(si)); });
+    $('mnCada').textContent = s.cada || ''; $('mnCada').classList.toggle('hidden', !s.cada);
+    $('mnDeshacer').textContent = s.des==='bingo' ? 'Deshacer el bingo' : 'Deshacer la línea'; $('mnDeshacer').classList.toggle('hidden', !s.des);
     const enDesc = typeof s.desc==='number';
     $('mnDesc').classList.toggle('hidden', !enDesc); $('mnBtns').classList.toggle('hidden', enDesc); $('mnDescBtns').classList.toggle('hidden', !enDesc);
     if(enDesc){ $('mnDescT').textContent = !s.desc ? '¡Se acabó el descanso!' : s.desc<=60 ? '¡Id volviendo a la mesa!' : '¡Pausa para el turrón!'; $('mnDescR').textContent = reloj(s.desc); abrirMin(false); }

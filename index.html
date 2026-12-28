@@ -544,7 +544,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
           <div><kbd>R</kbd>Repetir la última bola</div>
           <div><kbd>L</kbd>¡Línea! o ¡Bingo!</div>
           <div><kbd>+ / −</kbd>Más o menos tiempo</div>
-          <div><kbd>F</kbd>Pantalla completa</div>
+          <div><kbd>P</kbd>Pantalla completa</div>
           <div><kbd>D</kbd>Descanso</div>
           <div><kbd>M</kbd>Silenciar voz y música</div>
           <div><kbd>E</kbd>Cambiar de estilo</div>
@@ -1041,7 +1041,7 @@ document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if(k==='m'){ toggleMute(); return; }
   if(k==='e'){ const i=ESTILOS.findIndex(x=>x[0]===A.estilo); const sig=ESTILOS[(i+1)%ESTILOS.length]; A.estilo=sig[0]; guardarA(); aplicarEstilo(); toast('Estilo: '+sig[1]); return; }
-  if(k==='f'){ full(); return; }
+  if(k==='p'){ full(); return; }
   if(screen==='descanso'){ if(e.code==='Space'){ e.preventDefault(); if(DS && DS.acabado) acabarDescanso(); } return; }
   if(k==='d' && screen!=='premios'){ pedirDescanso(); return; }
   if(screen!=='juego') return;

@@ -400,7 +400,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
   </div>
   <div class="menu">
     <button class="btn primary" id="bNueva">Nueva partida</button>
-    <button class="btn light stack" id="bContinuar">Continuar la partida anterior<small id="contInfo"></small></button>
+    <button class="btn light stack" id="bContinuar"><span id="contTxt">Continuar la partida anterior</span><small id="contInfo"></small></button>
     <button class="btn" id="bDescansoIni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 2v3M12.5 2v3"/></svg>Descanso</button>
     <button class="btn" id="bAjustesIni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
   </div>
@@ -626,6 +626,7 @@ body[data-theme="clasico"] .cell.cur{box-shadow:none}
       <div class="minfo hidden" id="mnCada"></div>
       <div class="mbtns"><button class="btn primary" data-a="si">✓ Sí</button><button class="btn" data-a="no">✗ No</button></div>
     </div>
+    <div class="minfo hidden" id="mnFuera"></div>
     <div class="mbtns" id="mnBtns">
       <button class="btn primary full" data-a="sacar">Sacar bola</button>
       <button class="btn light full" data-a="pausa" id="mnPausa">Pausar</button>
@@ -700,20 +701,24 @@ function aplicarEstilo(){
 }
 
 // La partida a medias: la que está abierta o, si no, la guardada en este aparato.
-function enCurso(){ const g = G || (A.recordar ? leer(KEY_G) : null); return g && g.drawn && g.drawn.length && !g.bingo ? g : null; }
+function ultimaPartida(){ const g = G || (A.recordar ? leer(KEY_G) : null); return g && g.drawn && g.drawn.length ? g : null; }
+function enCurso(){ const g = ultimaPartida(); return g && !g.bingo ? g : null; }
+// Un bingo de hace poco se puede volver a abrir desde Inicio, por si hay que deshacerlo.
+function bingoReciente(){ const g = ultimaPartida(); return g && g.bingo && Date.now()-(g.actualizada||0) < 12*3600e3 ? g : null; }
 function pintarInicio(){
-  const g = enCurso(), ok = !!g;
+  const g = enCurso() || bingoReciente(), ok = !!g;
   $('bContinuar').classList.toggle('hidden', !ok);
   if(ok){
     const d = new Date(g.actualizada||Date.now());
     const hoy = new Date(); const ayer = new Date(Date.now()-864e5);
     const hora = d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
     const dia = d.toDateString()===hoy.toDateString() ? 'hoy' : d.toDateString()===ayer.toDateString() ? 'ayer' : d.toLocaleDateString('es-ES',{day:'numeric',month:'long'});
-    $('contInfo').textContent = 'Iba por la bola '+g.drawn.length+' de 90 · '+dia+' a las '+hora;
+    $('contTxt').textContent = g.bingo ? 'Ver el último bingo' : 'Continuar la partida anterior';
+    $('contInfo').textContent = g.bingo ? 'Cantado en la bola '+g.bingo.bola+' · aquí se puede deshacer' : 'Iba por la bola '+g.drawn.length+' de 90 · '+dia+' a las '+hora;
   }
 }
 $('bNueva').onclick = () => { if(enCurso()) abrir('mConfirm'); else abrirPremios(); };
-$('bContinuar').onclick = () => { const g = enCurso(); if(g){ G = g; entrarJuego(); } };
+$('bContinuar').onclick = () => { const g = enCurso() || bingoReciente(); if(!g) return; G = g; if(g.bingo) verFinal(); else entrarJuego(); };
 $('bAjustesIni').onclick = () => abrirAjustes();
 const euros = v => v.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const PRECIOS = [0.2, 0.5, 1], PCTS = [20, 25, 30, 40, 50];
@@ -978,11 +983,14 @@ function ocultarLinea(){ $('lineaOv').classList.add('hidden'); }
 function seguirTrasLinea(){ ocultarLinea(); clearTimeout(resumeT); if(!A.manual) reanudar(); else if(!repasarCortada()) sacar(); }
 function cerrarLinea(){ if($('lineaOv').classList.contains('hidden')) return; ocultarLinea(); clearTimeout(resumeT); reanudar(); }
 $('lineaOv').onclick = cerrarLinea;
-function finalBingo(){
+function verFinal(){
   stop(); paused = true; voz.callar();
   $('finPrizeTxt').textContent = premioGanado('bingo', 'el honor del bingo');
   $('finInfo').textContent = 'En la bola '+G.bingo.bola + (G.linea ? ' · la línea se cantó en la bola '+G.linea.bola : '');
-  pintarEstrellas(); show('final'); sfx.fanfarria();
+  pintarEstrellas(); show('final');
+}
+function finalBingo(){
+  verFinal(); sfx.fanfarria();
   finT = setTimeout(()=>voz.decir(F('¡Bingo, bingo, bingo! ¡Tenemos bingo! ','¡¡Bingo!! ¡¡Bingo!! ¡Tenemos bingo! ') + (G.premios.bingo ? '¡El premio es: '+G.premios.bingo+'! ' : '') + F('¡Enhorabuena al afortunado!','¡Enhorabuena!'), null, true, [F('fbi','bi')]), 900);
 }
 function pintarEstrellas(){
@@ -1338,7 +1346,7 @@ function hacerCarton(){
   }
 }
 const mando = (function(){
-  let peer=null, conns=[], ultimo='', ctrl=null, vigilaT=null, ultEnvio=0, duenno=false, ocupada=false, sinRed=false;
+  let peer=null, conns=[], ultimo='', ctrl=null, vigilaT=null, ultEnvio=0, duenno=false, ocupada=false, sinRed=false, libre=0;
   const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
   const LS = (k, v) => { try{ if(v!==undefined) localStorage.setItem(k, v); return localStorage.getItem(k); }catch(e){ return v || null; } };
   let codigo = LS('bingoNavidad.sala') || LS('bingoNavidad.sala', rnd(8));
@@ -1431,14 +1439,21 @@ const mando = (function(){
     if(duenno || !navigator.locks) return Promise.resolve(true);
     return new Promise(ok => navigator.locks.request('bingoNavidad.sala', {ifAvailable:true}, l => { duenno = !!l; ok(duenno); return l ? new Promise(()=>{}) : undefined; }).catch(() => ok(true)));
   }
+  // La otra ventana se ha cerrado si el candado sigue suelto tres veces seguidas (al recargarla se suelta solo un momento).
+  async function salaLibre(){
+    const q = await navigator.locks.query();
+    libre = q.held.some(l => l.name==='bingoNavidad.sala') ? 0 : libre+1;
+    return libre>=3;
+  }
   async function conectarSala(){
+    libre = 0;
     ocupada = !(await pedirSala());
     if(!ocupada){
       if(!peer || peer.destroyed) crearPeer(); else if(peer.disconnected) try{ peer.reconnect(); }catch(e){}
     }
     if(!vigilaT){
       setInterval(()=>enviar(false), 400);
-      vigilaT = setInterval(() => { if(ocupada ? modalAbierto()==='mMando' || performance.now()<15000 : !peer || peer.destroyed || peer.disconnected) conectarSala(); }, 3000);
+      vigilaT = setInterval(async () => { if(ocupada ? performance.now()<15000 || await salaLibre() : !peer || peer.destroyed || peer.disconnected) conectarSala(); }, 3000);
     }
     pintarEstado();
   }
@@ -1466,7 +1481,10 @@ const mando = (function(){
     peer.on('error', e => { if(e.type==='peer-unavailable') return; sinRed = e.type!=='unavailable-id'; pintarEstado(); });
   }
   // Al recargar la tele, vuelve a conectar sola si hoy ha habido móviles.
-  if(!new URLSearchParams(location.search).get('mando') && Date.now()-(+LS(KEY_U)||0) < 12*3600e3) cargarPeer().then(conectarSala).catch(()=>{});
+  const esTele = !new URLSearchParams(location.search).get('mando');
+  if(esTele && Date.now()-(+LS(KEY_U)||0) < 12*3600e3) cargarPeer().then(conectarSala).catch(()=>{});
+  // Si los móviles van con otra ventana, esta queda atenta por si se cierra.
+  if(esTele && navigator.locks) addEventListener('storage', e => { if(e.key===KEY_U && !vigilaT) cargarPeer().then(conectarSala).catch(()=>{}); });
   return {abrir: abrirMando};
 })();
 $('bMando').onclick = () => { mando.abrir(); };
@@ -1554,6 +1572,11 @@ function iniciarMando(code, llaveUrl){
     $('mnDesc').classList.toggle('hidden', !enDesc); $('mnBtns').classList.toggle('hidden', enDesc); $('mnDescBtns').classList.toggle('hidden', !enDesc);
     if(enDesc){ $('mnDescT').textContent = !s.desc ? '¡Se acabó el descanso!' : s.desc<=60 ? '¡Id volviendo a la mesa!' : '¡Pausa para el turrón!'; $('mnDescR').textContent = reloj(s.desc); abrirMin(false); }
     $('mnBtns').style.opacity = s.claim ? .4 : 1;
+    // Sin partida en la tele (terminada o en otra pantalla) no se enseñan los botones que no harían nada.
+    const jugando = s.screen==='juego' && !s.bingo;
+    $('mnBtns').querySelectorAll('[data-a="sacar"],[data-a="pausa"],[data-a="cantar"],[data-a="repetir"],[data-a="menos"],[data-a="mas"]').forEach(b => b.classList.toggle('hidden', !jugando));
+    $('mnFuera').textContent = s.bingo ? 'Partida terminada. La siguiente se empieza en la tele.' : 'La tele no está en la partida. Ábrela allí para seguir.';
+    $('mnFuera').classList.toggle('hidden', jugando || enDesc);
   };
   // Reintenta sola hasta encontrar la tele. «vez» descarta lo que llegue de intentos anteriores.
   let vez = 0, reT = null, espera = 2000, oido = 0, late = false, teniaMando = true;
